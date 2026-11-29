@@ -13,7 +13,7 @@ import com.sauerwein.booktracker.core.book.models.toCandidate
  * answer carries the catalog row's id, so the app can add exactly that book.
  *
  * The one place an ISBN is resolved: the scan, an ISBN typed into search, and adding a hit by
- * its ISBN (9.7 D1) all go through [resolve], so they cannot drift apart.
+ * its ISBN all go through [resolve], so they cannot drift apart.
  */
 class ResolveIsbnUseCase(
     private val bookRepository: BookRepository,

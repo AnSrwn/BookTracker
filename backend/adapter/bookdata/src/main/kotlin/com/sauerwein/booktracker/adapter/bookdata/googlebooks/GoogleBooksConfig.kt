@@ -24,7 +24,7 @@ private const val DEFAULT_COUNTRY = "DE"
 
 /**
  * The key is mandatory, not an optimisation: without one, requests share an anonymous pool that
- * is in practice already spent, and fail as a `429` that looks like our own quota (9.7 D3).
+ * is in practice already spent, and fail as a `429` that looks like our own quota.
  */
 fun requireGoogleBooksApiKey(provider: ProviderProperties): String {
     val key = provider.apiKey

@@ -21,8 +21,8 @@ data class FieldPrecedence(
 )
 
 /**
- * First non-null wins over these orders (ADR-007), keyed by the book's language where it matters
- * (9.9 Q3): covers genuinely differ by language, and DNB is the authority for German-language
+ * First non-null wins over these orders (ADR-007), keyed by the book's language where it matters:
+ * covers genuinely differ by language, and DNB is the authority for German-language
  * editions (legal deposit). The language itself is decided first, over [language], which is the
  * same for every book — otherwise the language would depend on the order it picks.
  *

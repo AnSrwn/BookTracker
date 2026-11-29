@@ -26,7 +26,7 @@ data class CreatePrivateBookCommand(
 
 /**
  * A book only its owner sees — entered by hand, or prefilled by the app from a catalog book
- * the user wanted to change. Catalog books themselves are never edited (D15). `manual` here
+ * the user wanted to change. Catalog books themselves are never edited. `manual` here
  * means "data the user owns", not strictly "typed in". Private books are independent of each
  * other, so the same ISBN may exist several times.
  */

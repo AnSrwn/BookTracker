@@ -22,7 +22,7 @@ booktracker:
     # Open Library asks for a contact User-Agent
     user-agent: ${BOOKTRACKER_BOOKDATA_USER_AGENT:BookTracker/0.1}
     # Google finds books, the CC0 sources describe the ones we keep (ADR-007); Google does no
-    # ISBN lookup (9.7 D7), DNB no search. Every source that can serve a query is asked, in parallel.
+    # ISBN lookup, DNB no search. Every source that can serve a query is asked, in parallel.
     order:
       # The order search hits are listed in
       search: [google_books, open_library]
@@ -46,14 +46,14 @@ booktracker:
     open-library:
       enabled: ${BOOKTRACKER_OPEN_LIBRARY_ENABLED:true}
       base-url: https://openlibrary.org
-      # Generous on purpose: its TLS handshake alone took 2-7 s on some days (9.8, 9.10), and with
-      # 1s/3s every call failed. A scan waits for the slowest provider anyway (no deadline, 9.9 Q14)
+      # Generous on purpose: its TLS handshake alone took 2-7 s on some days, and with
+      # 1s/3s every call failed. A scan waits for the slowest provider anyway (no deadline)
       connect-timeout: 5s
       read-timeout: 10s
       # The contact User-Agent would allow 3; the limit is per IP and blocking is the penalty
       rate-per-second: 1
     google-books:
-      # Enabled without a key, the backend refuses to start (9.7 D3)
+      # Enabled without a key, the backend refuses to start
       enabled: ${BOOKTRACKER_GOOGLE_BOOKS_ENABLED:true}
       base-url: https://www.googleapis.com
       connect-timeout: 1s
@@ -71,7 +71,7 @@ booktracker:
   catalog:
     # With at least this many local hits a text search does not ask the external sources
     min-local-hits: 5
-    # Signs the ids of search hits not stored yet (D28). At least 32 bytes. Empty in dev: a random
+    # Signs the ids of search hits not stored yet. At least 32 bytes. Empty in dev: a random
     # per-process secret is used and hit ids die with a restart. Required in production.
     hit-id-secret: ${BOOKTRACKER_CATALOG_HIT_ID_SECRET:}
   # Extra password in front of Swagger UI and /v3/api-docs. Empty password (the local default): open.

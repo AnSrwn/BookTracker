@@ -37,7 +37,7 @@ class DnbMapperTest {
     private fun BookCandidate.strings(): List<String> =
         listOfNotNull(title, publisher, sourceId?.value) + authors.flatMap { listOfNotNull(it.name, it.ref?.recordId?.value) }
 
-    // Roadmap §9.8 "Done when" (E1)
+    // Eragon
 
     @Test
     fun `maps the Eragon record as the roadmap expects`() {
@@ -56,7 +56,7 @@ class DnbMapperTest {
         assertTrue(candidate.persistableInPublicCatalog)
     }
 
-    /** 9.9 Q3: `041$a` first, normalised from the MARC code. */
+    /** `041$a` first, normalised from the MARC code. */
     @Test
     fun `reads the language from 041`() {
         assertEquals(Language.of("de"), eragon.mapped()?.language)
@@ -98,7 +98,7 @@ class DnbMapperTest {
         assertTrue("̈" in eragon.fields("245").single().values('p').single(), "fixture should be decomposed")
     }
 
-    /** Review F7: invisible format characters break equality; ZWNJ is part of Persian spelling. */
+    /** Invisible format characters break equality; ZWNJ is part of Persian spelling. */
     @Test
     fun `drops invisible format characters but keeps the joiners scripts need`() {
         assertEquals("Tschick", text("Tsch\u00ADick\u200B\uFEFF"))
@@ -110,14 +110,14 @@ class DnbMapperTest {
         assertTrue('\u200D' in text("a\u200Db"), "ZWJ was dropped")
     }
 
-    // ISBN (R7, I3)
+    // ISBN
 
     @Test
     fun `answers a lookup with exactly the asked ISBN, also when the record lists it as ISBN-10`() {
         assertEquals(ERAGON_ISBN, eragon.mapped(Isbn.of("3570402932"))?.isbn)
     }
 
-    /** E2: `$z` is cancelled or invalid — a scanned barcode must never get a book through it. */
+    /** `$z` is cancelled or invalid — a scanned barcode must never get a book through it. */
     @Test
     fun `does not answer an ISBN the record only carries as cancelled`() {
         val cancelledOnly = eragon.with("020", field("020", 'z' to "9783570402931"))
@@ -137,15 +137,15 @@ class DnbMapperTest {
         assertEquals(ERAGON_ISBN, invalidFirst.mapped()?.isbn)
     }
 
-    // Print only (R10, ADR-008)
+    // Print only (ADR-008)
 
-    /** E3: *Tschick – Hörspiel*, leader `i`, `Online-Ressource`. */
+    /** *Tschick – Hörspiel*, leader `i`, `Online-Ressource`. */
     @Test
     fun `drops an audiobook`() {
         assertNull(tschick("1388606216").mapped(Isbn.of("9783732490813")))
     }
 
-    /** E4: leader `a`, but `007 cr` and `Online-Ressource, 112 Seiten`. */
+    /** Leader `a`, but `007 cr` and `Online-Ressource, 112 Seiten`. */
     @Test
     fun `drops an e-book`() {
         assertNull(tschick("1296687937").mapped(Isbn.of("9783963082085")))
@@ -164,7 +164,7 @@ class DnbMapperTest {
         assertNull(online.mapped(ERAGON_ISBN))
     }
 
-    /** Review F3: a printed book with an accompanying CD-ROM has `007 tu` and then `007 co`. */
+    /** A printed book with an accompanying CD-ROM has `007 tu` and then `007 co`. */
     @Test
     fun `keeps a print book with an accompanying CD-ROM`() {
         val withCdRom = eragon.copy(controlFields = eragon.controlFields + ("007" to listOf("tu", "co")))
@@ -184,9 +184,9 @@ class DnbMapperTest {
         assertNotNull(eragon.with("337").with("338").mapped(ERAGON_ISBN))
     }
 
-    // Authors (R9, I7, I8)
+    // Authors
 
-    /** E5: translator, narrators and contributors are not authors. */
+    /** Translator, narrators and contributors are not authors. */
     @Test
     fun `takes only authors, not translators or contributors`() {
         assertEquals(listOf("Wolfgang Herrndorf"), tschick("1338432095").mapped()?.authors?.map { it.name })
@@ -216,7 +216,7 @@ class DnbMapperTest {
     }
 
     /**
-     * 9.10 Q9: a book may have no author. This Georgian *Tschick* names Herrndorf only in the
+     * A book may have no author. This Georgian *Tschick* names Herrndorf only in the
      * statement of responsibility (`245$c`), which is never read as an author.
      */
     @Test
@@ -227,7 +227,7 @@ class DnbMapperTest {
         assertEquals(emptyList(), candidate.authors)
     }
 
-    // Title (R17, Q2) — E13
+    // Title
 
     @Test
     fun `puts a real part number after the main title`() {
@@ -239,7 +239,7 @@ class DnbMapperTest {
         assertEquals("Eragon 1 – Das Vermächtnis der Drachenreiter", numbered.mapped(ERAGON_ISBN)?.title)
     }
 
-    /** Review F4: each part number stays with its part. */
+    /** Each part number stays with its part. */
     @Test
     fun `keeps several part numbers with their parts`() {
         val nested = eragon.with(
@@ -264,7 +264,7 @@ class DnbMapperTest {
         assertEquals("Eragon", punctuated.mapped(ERAGON_ISBN)?.title)
     }
 
-    // Imprint and extent (I6)
+    // Imprint and extent
 
     @Test
     fun `reads the year from the forms DNB uses`() {

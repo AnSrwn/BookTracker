@@ -107,7 +107,7 @@ class CompositeBookMetadataSourceTest {
 
     // Order and capabilities
 
-    /** E1: the configured order decides whose hits come first, not the bean order. */
+    /** The configured order decides whose hits come first, not the bean order. */
     @Test
     fun `lists hits in the configured search order`() {
         val library = FakeProvider(LIBRARY, hits = listOf(hit(LIBRARY, "Eragon (library)")))
@@ -130,7 +130,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(listOf("l", "a", "f"), titles)
     }
 
-    /** E6: a provider is only asked what its descriptor says it can answer. */
+    /** A provider is only asked what its descriptor says it can answer. */
     @Test
     fun `never asks a search-only provider for an ISBN, nor a lookup-only one to search`() {
         val finder = FakeProvider(FINDER, isbn = false)
@@ -158,10 +158,10 @@ class CompositeBookMetadataSourceTest {
         assertFailsWith<IllegalArgumentException> { composite(FakeProvider(FINDER), FakeProvider(FINDER)) }
     }
 
-    // Parallel fan-out (9.9)
+    // Parallel fan-out
 
     /**
-     * A6: the first provider only answers once the second one has been asked. Asked one after
+     * The first provider only answers once the second one has been asked. Asked one after
      * another, the first would wait for nothing and give up — so this passes only in parallel.
      */
     private fun pairWaitingOnEachOther(): Pair<BookMetadataSource, BookMetadataSource> {
@@ -202,9 +202,9 @@ class CompositeBookMetadataSourceTest {
         assertEquals("first", composite(first, second).findByIsbn(ISBN)?.title)
     }
 
-    // Merge (9.9)
+    // Merge
 
-    /** A4: one edition from two providers is one hit, with what each of them knows. */
+    /** One edition from two providers is one hit, with what each of them knows. */
     @Test
     fun `merges search hits with the same ISBN into one, at the position of the first`() {
         val finder = FakeProvider(
@@ -223,7 +223,7 @@ class CompositeBookMetadataSourceTest {
     }
 
     /**
-     * A11: a search hit without an author is listed like any other, and takes the authors of a hit
+     * A search hit without an author is listed like any other, and takes the authors of a hit
      * with the same ISBN when another provider has one.
      */
     @Test
@@ -239,7 +239,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(listOf(emptyList(), listOf("Wolfgang Herrndorf")), hits.map { hit -> hit.authors.map { it.name } })
     }
 
-    /** Q5: without an ISBN, two hits are never assumed to be one edition. */
+    /** Without an ISBN, two hits are never assumed to be one edition. */
     @Test
     fun `never merges search hits without an ISBN`() {
         val finder = FakeProvider(FINDER, hits = listOf(hit(FINDER, "Tschick")))
@@ -248,7 +248,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(2, composite(finder, library).search("tschick").size)
     }
 
-    /** I12: a hit merged with data that may not be stored cannot be stored either. */
+    /** A hit merged with data that may not be stored cannot be stored either. */
     @Test
     fun `a hit merged with data that may not be stored is not storable`() {
         val finder = FakeProvider(FINDER, hits = listOf(hit(FINDER, "Eragon", isbn = ISBN, coverUrl = "https://finder/c.jpg", persistable = false)))
@@ -257,7 +257,7 @@ class CompositeBookMetadataSourceTest {
         val merged = composite(finder, library).search("eragon").single()
 
         assertEquals(false, merged.persistableInPublicCatalog)
-        // I15: so it is added by its ISBN alone, with no record of its own to fall back to
+        // So it is added by its ISBN alone, with no record of its own to fall back to
         assertEquals(CatalogBookRef.ByIsbn(ISBN), merged.addRef)
     }
 
@@ -275,7 +275,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals("cbj", merged.publisher)
     }
 
-    /** The merged hit's language picks the field order (9.9 Q3), also through the composite. */
+    /** The merged hit's language picks the field order, also through the composite. */
     @Test
     fun `the merged record's language picks the field order`() {
         val german = Language.of("de")
@@ -292,7 +292,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(german, found?.language)
     }
 
-    /** Q1, A1: a scan asks everyone and stores what all of them know about the edition. */
+    /** A scan asks everyone and stores what all of them know about the edition. */
     @Test
     fun `merges what every ISBN provider knows, even after the first one found it`() {
         val library = FakeProvider(LIBRARY, isbnHit = hit(LIBRARY, "Eragon", isbn = ISBN, publisher = "cbj"))
@@ -307,7 +307,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(listOf("isbn"), archive.calls)
     }
 
-    /** A2: the configured precedence, not the provider list, decides whose title and identity win. */
+    /** The configured precedence, not the provider list, decides whose title and identity win. */
     @Test
     fun `the precedence decides whose record names the merged one`() {
         val library = FakeProvider(LIBRARY, isbnHit = hit(LIBRARY, "Eragon (library)", isbn = ISBN))
@@ -319,7 +319,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(ARCHIVE, found?.source)
     }
 
-    /** 9.10 Q9, A10: the Duden has no author anywhere — still a found book, not a miss. */
+    /** The Duden has no author anywhere — still a found book, not a miss. */
     @Test
     fun `a book without an author is found`() {
         val library = FakeProvider(LIBRARY, isbnHit = hit(LIBRARY, "Duden", isbn = ISBN, authors = emptyList()))
@@ -331,7 +331,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(emptyList(), found?.authors)
     }
 
-    /** A9: a record without an author still fills the gaps of one with an author. */
+    /** A record without an author still fills the gaps of one with an author. */
     @Test
     fun `a record without an author contributes its other fields`() {
         val library = FakeProvider(LIBRARY, isbnHit = hit(LIBRARY, "Harry Potter", isbn = ISBN))
@@ -353,7 +353,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(ISBN, composite(library).findByIsbn(ISBN)?.isbn)
     }
 
-    // Search outages (9.7 D4)
+    // Search outages
 
     @Test
     fun `answers from the others when one provider fails`() {
@@ -363,7 +363,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(listOf("Eragon"), composite(finder, library).search("eragon").map { it.title })
     }
 
-    /** E8d: nothing found, but a provider failed — it might have had the book. */
+    /** Nothing found, but a provider failed — it might have had the book. */
     @Test
     fun `reports an outage when nothing was found and a provider failed`() {
         val finder = FakeProvider(FINDER, failure = down(FINDER))
@@ -373,7 +373,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(FINDER, e.source)
     }
 
-    /** E8e: a provider with a spent quota was not asked; the clean miss of the others is the answer. */
+    /** A provider with a spent quota was not asked; the clean miss of the others is the answer. */
     @Test
     fun `does not count a spent quota as failed`() {
         val finder = FakeProvider(FINDER, failure = quotaSpent(FINDER))
@@ -382,7 +382,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals(emptyList(), composite(finder, library).search("eragon"))
     }
 
-    /** D11: when every provider was skipped, nobody looked — that is not "no such book". */
+    /** When every provider was skipped, nobody looked — that is not "no such book". */
     @Test
     fun `reports an outage when every provider was skipped for a spent quota`() {
         val composite = composite(FakeProvider(FINDER, failure = quotaSpent(FINDER)))
@@ -442,9 +442,9 @@ class CompositeBookMetadataSourceTest {
         }
     }
 
-    // ISBN lookup outages (9.7 D5)
+    // ISBN lookup outages
 
-    /** A3: a provider that fails only shortens the record; the others still answer. */
+    /** A provider that fails only shortens the record; the others still answer. */
     @Test
     fun `finds the ISBN at another provider when one fails`() {
         val library = FakeProvider(LIBRARY, failure = down(LIBRARY))
@@ -453,7 +453,7 @@ class CompositeBookMetadataSourceTest {
         assertEquals("Eragon", composite(library, archive).findByIsbn(ISBN)?.title)
     }
 
-    /** D5: a scan must not send the user to the manual form for a book a failing source might know. */
+    /** A scan must not send the user to the manual form for a book a failing source might know. */
     @Test
     fun `reports an outage when no provider knows the ISBN and one failed`() {
         val library = FakeProvider(LIBRARY, failure = down(LIBRARY))
@@ -561,7 +561,7 @@ class CompositeBookMetadataSourceTest {
         }
     }
 
-    /** Review F4: a partial ISBN merge would be stored for good — an interrupted lookup is an outage instead. */
+    /** A partial ISBN merge would be stored for good — an interrupted lookup is an outage instead. */
     @Test
     fun `an interrupted ISBN lookup is an outage, not the partial merge`() {
         val setup = InterruptWhileWaiting(Thread.currentThread())

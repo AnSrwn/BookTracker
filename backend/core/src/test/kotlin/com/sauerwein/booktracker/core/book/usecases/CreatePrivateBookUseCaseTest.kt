@@ -52,7 +52,7 @@ class CreatePrivateBookUseCaseTest {
         assertEquals(BookKind.PRIVATE, createPrivateBook(command).kind)
     }
 
-    /** Private books are independent entities (D14): a second one with the same ISBN is a new book, not a conflict. */
+    /** Private books are independent entities: a second one with the same ISBN is a new book, not a conflict. */
     @Test
     fun `accepts a second private book with the same ISBN`() {
         val first = createPrivateBook(command)
@@ -76,7 +76,7 @@ class CreatePrivateBookUseCaseTest {
         assertEquals(Language.of("en"), book.language)
     }
 
-    /** The Duden or an anthology has no author; the user must not have to invent one (9.10 Q9). */
+    /** The Duden or an anthology has no author; the user must not have to invent one. */
     @Test
     fun `creates a private book without an author`() {
         val book = createPrivateBook(command.copy(title = "Duden", authors = emptyList()))

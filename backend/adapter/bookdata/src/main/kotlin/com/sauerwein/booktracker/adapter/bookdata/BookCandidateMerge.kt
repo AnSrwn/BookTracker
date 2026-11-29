@@ -14,11 +14,11 @@ import com.sauerwein.booktracker.core.book.models.SourceId
  *   never combined — the same person spelled twice would appear twice. A list a provider took
  *   from a broader record than the edition ([BookCandidate.authorsFromWork]) ranks below every
  *   other provider's record, even one without authors: Open Library's work may credit the
- *   translators of an anonymous epic, where DNB rightly names nobody (9.10 R16). With no list at
- *   all, the book has no author — some books have none (Q9).
+ *   translators of an anonymous epic, where DNB rightly names nobody. With no list at
+ *   all, the book has no author — some books have none.
  * - The candidate is named after the record whose title it carries: that record's `source` and
- *   `sourceId` become the identity of a stored row (9.9 I8).
- * - **A merged candidate is only as storable as its least storable contribution** (9.9 I12):
+ *   `sourceId` become the identity of a stored row.
+ * - **A merged candidate is only as storable as its least storable contribution**:
  *   persistable only if every candidate that supplied a field is. So data that may not be stored
  *   (Google, ADR-007) can never ride into a catalog row under another provider's identity.
  *
@@ -47,7 +47,7 @@ class BookCandidateMerge(private val precedence: MergePrecedence) {
         val named = ranked(candidates, precedence.forField(MergeField.TITLE, language)).first()
         contributors += named
 
-        // Work authors only where no provider has a record of the edition's own (R16)
+        // Work authors only where no provider has a record of the edition's own
         val direct = candidates.filterNot { it.authorsFromWork }
         val authorSources = direct.ifEmpty { candidates }
         val authors = field(MergeField.AUTHORS, from = authorSources) { candidate -> candidate.takeIf { it.authors.isNotEmpty() } }

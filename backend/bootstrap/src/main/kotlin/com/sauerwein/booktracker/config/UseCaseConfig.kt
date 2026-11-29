@@ -48,7 +48,7 @@ class UseCaseConfig {
     )
 
     /**
-     * Signs the ids of search hits not stored yet (D28). Without a configured secret, dev gets a
+     * Signs the ids of search hits not stored yet. Without a configured secret, dev gets a
      * random one per process: hit ids then die with a restart, which is fine locally. Production
      * must set it (deploy/backend/compose.yaml), or ids differ between instances and restarts.
      */

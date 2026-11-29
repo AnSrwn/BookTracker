@@ -69,7 +69,7 @@ class ResilientBookMetadataSource(
             outcome = OUTCOME_THROTTLED
             throw unavailable(operation, e)
         } catch (e: QuotaExhaustedException) {
-            // Not an outage: the provider was not asked, and the composite skips it (D4)
+            // Not an outage: the provider was not asked, and the composite skips it
             outcome = OUTCOME_QUOTA_EXHAUSTED
             throw SourceQuotaExhaustedException(descriptor.id, e)
         } catch (e: BookSourceException) {

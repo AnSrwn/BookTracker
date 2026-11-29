@@ -24,8 +24,8 @@ private const val FIELDS =
 
 /**
  * `503` is common at Google (5 of 8 calls in one run in October 2026): retried, unlike a spent
- * quota. One retry (9.7 D12). Since 9.9 the providers are asked in parallel, so a retry no longer
- * delays the others — only the search's answer, which waits for every provider.
+ * quota. One retry. The providers are asked in parallel, so a retry does not
+ * delay the others — only the search's answer, which waits for every provider.
  */
 private const val MAX_ATTEMPTS = 2
 
@@ -37,8 +37,8 @@ private const val MAX_MESSAGE_LENGTH = 200
 class GoogleBooksException(message: String) : BookSourceException(message)
 
 /**
- * Google Books **finds** books; it never describes the ones we keep (ADR-007, 9.7 D6). Free-text
- * search only: the scan path never calls it and spends none of the daily budget (D7).
+ * Google Books **finds** books; it never describes the ones we keep (ADR-007). Free-text
+ * search only: the scan path never calls it and spends none of the daily budget.
  *
  * The API key travels in a header, never in the URL, so it cannot end up in a log line.
  * Circuit breaking and metrics sit in the ResilientBookMetadataSource wrapped around it.
@@ -97,7 +97,7 @@ class GoogleBooksClient(
     override fun findByIsbn(isbn: Isbn): BookCandidate? =
         throw UnsupportedOperationException("Google Books does no ISBN lookup (supportsIsbnLookup = false)")
 
-    /** A Google record is never fetched to be stored (D6): a Google hit is added by its ISBN instead. */
+    /** A Google record is never fetched to be stored: a Google hit is added by its ISBN instead. */
     override fun findByRecordId(ref: SourceRef): BookCandidate? = null
 
     /** The volumes, or `null` for a `503` worth retrying. */

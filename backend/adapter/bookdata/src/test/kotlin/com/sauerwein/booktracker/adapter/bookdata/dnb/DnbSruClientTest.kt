@@ -81,7 +81,7 @@ class DnbSruClientTest {
         assertTrue(!DnbSruClient.DESCRIPTOR.supportsFreeTextSearch)
     }
 
-    // Failures are failures, never misses (R13)
+    // Failures are failures, never misses
 
     @Test
     fun `a server error is a failure`() {
@@ -100,7 +100,7 @@ class DnbSruClientTest {
         }
     }
 
-    /** E8: the resilience wrapper turns it into an outage, so the composite asks the next provider. */
+    /** The resilience wrapper turns it into an outage, so the composite asks the next provider. */
     @Test
     fun `a failure reaches the composite as an outage`() {
         val resilient = ResilientBookMetadataSource(
@@ -112,7 +112,7 @@ class DnbSruClientTest {
         assertFailsWith<SourceUnavailableException> { resilient.findByIsbn(ERAGON_ISBN) }
     }
 
-    // Records (E6)
+    // Records
 
     @Test
     fun `fetches a record by its IDN`() {

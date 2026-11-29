@@ -19,12 +19,12 @@ import java.time.temporal.ChronoUnit
  * else sees can change. Only approved catalog books qualify: a private book (the caller's own
  * or another user's) is not found here, exactly like an unknown id.
  *
- * A search hit that is not stored yet enters the catalog here, and only here (D27). It is resolved
+ * A search hit that is not stored yet enters the catalog here, and only here. It is resolved
  * by its ISBN through the scan's own [ResolveIsbnUseCase], so the stored row is the same merged
- * CC0 record a scan of that ISBN stores (9.9 Q10) — and never the hit itself, whose data may not
- * be storable at all (9.7 D1, D6). Only if the ISBN resolves to nothing — or the resolution fails
- * because a provider is down (9.9 Q13) — is the hit's own source record, where it carries one,
- * fetched as the full record and stored instead (D29). No storable record → not found.
+ * CC0 record a scan of that ISBN stores — and never the hit itself, whose data may not
+ * be storable at all. Only if the ISBN resolves to nothing — or the resolution fails
+ * because a provider is down — is the hit's own source record, where it carries one,
+ * fetched as the full record and stored instead. No storable record → not found.
  *
  * If the sources are down, the add fails with `SourceUnavailableException`.
  */
@@ -54,12 +54,12 @@ class AddCatalogBookUseCase(
 
     /**
      * The ISBN like a scan; the hit's own record when that finds nothing — and also when it fails
-     * because a provider is down (9.9 Q13): the record comes from the source the user picked the
+     * because a provider is down: the record comes from the source the user picked the
      * hit from, and a scan during that outage would store no more. Only if the record yields
      * nothing either does the outage stand.
      *
      * No fallback on an interrupted request — its I/O would fail and count against a healthy
-     * source (9.9 review F15) — nor when the hit's own source is among those that just failed:
+     * source — nor when the hit's own source is among those that just failed:
      * asking it again would only wait a second time (N17).
      */
     private fun resolve(ref: CatalogBookRef.ByIsbn): Book? {
