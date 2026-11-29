@@ -18,7 +18,6 @@ import com.sauerwein.booktracker.ui.navigation.Navigator
 import com.sauerwein.booktracker.ui.navigation.appNavSavedStateConfiguration
 import org.koin.compose.koinInject
 
-/** One tab: its own back stack, its navigator and its decorated entries. */
 class TabState internal constructor(
     val backStack: NavBackStack<NavKey>,
     val navigator: Navigator,
@@ -26,10 +25,8 @@ class TabState internal constructor(
 )
 
 /**
- * Creates the state of [tab]. Keep it in composition as long as the tab lives, also while another
- * tab is shown: the decorated entries hold the tab's ViewModels and saved state, and Navigation 3
- * clears them when they leave composition (review F1). Android keeps all three in `AndroidAppRoot`,
- * iOS one per tab view controller. Every destination is known in every tab; Koin provides them (D48).
+ * Keep the result in composition while the tab lives, also while another tab is shown: Navigation 3
+ * clears the tab's ViewModels and saved state when its entries leave composition.
  */
 @Composable
 fun rememberTabState(tab: AppTab): TabState {
@@ -52,7 +49,6 @@ fun rememberTabState(tab: AppTab): TabState {
     return TabState(backStack, navigator, entries)
 }
 
-/** Shows the top of a tab's back stack. ViewModels are scoped to their back stack entry. */
 @Composable
 fun TabContent(
     state: TabState,

@@ -1,4 +1,3 @@
-// A shared module with Compose UI and Compose resources (strings, icons).
 plugins {
     id("booktracker.kmp-library")
     id("org.jetbrains.compose")

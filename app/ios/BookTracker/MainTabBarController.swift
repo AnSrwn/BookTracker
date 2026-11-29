@@ -1,8 +1,8 @@
 import Shared
 import UIKit
 
-/// The native tab bar (D1). Built with the iOS 26 SDK or newer it gets Liquid Glass on iOS 26+,
-/// and the classic tab bar on iOS 17–25. Each tab hosts its own Compose root with its own back stack.
+/// Built with the iOS 26 SDK or newer, the tab bar gets Liquid Glass on iOS 26+ and stays classic
+/// on iOS 17–25.
 final class MainTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()

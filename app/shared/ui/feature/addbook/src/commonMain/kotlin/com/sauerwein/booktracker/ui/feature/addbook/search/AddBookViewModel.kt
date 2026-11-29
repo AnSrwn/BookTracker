@@ -3,7 +3,6 @@ package com.sauerwein.booktracker.ui.feature.addbook.search
 import com.sauerwein.booktracker.ui.common.ScreenViewModel
 import org.koin.core.annotation.KoinViewModel
 
-/** Receives every event of [AddBookScreen] (D53): holds the query, checks a search, and sends messages and navigation as effects. */
 @KoinViewModel
 class AddBookViewModel : ScreenViewModel<AddBookState, AddBookEvent, AddBookEffect>(AddBookState()) {
     override fun onEvent(event: AddBookEvent) {

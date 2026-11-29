@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Stop hook (Claude and Codex). At the end of a turn it builds and unit-tests the app modules that
-# the uncommitted changes touch (D8). On failure it sends the agent back with the error output.
+# the uncommitted changes touch. On failure it sends the agent back with the error output.
 #
-# - Runs only if this session changed something under app/ (marked by track-edits.sh, D40).
-# - Nothing changed under app/, or nothing changed since the last green run: does nothing.
+# - Runs only if this session changed something under app/ (marked by track-edits.sh) and
+#   something changed since the last green run.
 # - Changes to a base module (core, data, ui/designsystem, ui/common, ui/navigation) or to the build:
 #   all modules. A feature: that feature, shared/app and android. android: only android.
 # - Per Kotlin module: Android host unit tests (incl. the Konsist rules in shared/app) and the iOS
@@ -94,7 +94,7 @@ else
 fi
 
 # One Gradle or Xcode run at a time across sessions. Wait well below the hook timeout (600 s); if
-# another session still runs its check then, skip this one and leave its lock alone (review F18).
+# another session still runs its check then, skip this one and leave its lock alone.
 # A lock whose owner process is gone is taken over.
 lock="$state_dir/check.lock"
 got_lock=false

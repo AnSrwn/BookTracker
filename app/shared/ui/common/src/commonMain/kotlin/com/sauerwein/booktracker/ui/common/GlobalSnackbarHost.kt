@@ -14,12 +14,8 @@ import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.koinInject
 
 /**
- * Shows the current message of [SnackbarController] with Material's [SnackbarHost], so screen
- * readers announce it, it can be dismissed, and accessibility timeouts apply (review F32). Place it
- * once per app shell: Android in the root `Scaffold`, iOS in each tab root.
- *
- * Only a host that is at least STARTED shows messages. When it stops (an iOS tab is switched away)
- * the message is not marked done, and the next visible host shows it again.
+ * Place once per app shell: in the Android root `Scaffold` and in each iOS tab root. A host that
+ * stops while it shows a message leaves it in the queue, so the next visible host shows it again.
  */
 @Composable
 fun GlobalSnackbarHost(

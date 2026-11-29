@@ -8,10 +8,6 @@ import com.sauerwein.booktracker.ui.navigation.Navigator
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
-/**
- * Orchestrates [BookDetailScreen] for [BookDetailKey]: gets [BookDetailViewModel] from Koin, passes every event to
- * it and turns its effects into navigation (D53). Koin collects it as a [ScreenDestination] (D48).
- */
 @Singleton
 internal class BookDetailDestination : ScreenDestination<BookDetailKey>(BookDetailKey::class) {
     @Composable

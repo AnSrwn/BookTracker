@@ -11,14 +11,13 @@ androidx-navigation3-runtime = "1.2.0"
 androidx-lifecycle = "2.11.0"
 androidx-activity = "1.13.0"
 koin = "4.2.2"
-# Koin Compiler Plugin: compiles Koin Annotations and checks the graph at build time (D44)
 koin-compiler = "1.2.3"
 kotlinx-serialization = "1.13.0"
 kotlinx-coroutines = "1.11.0"
 konsist = "0.18.1"
 
 android-compileSdk = "37"
-# Android 14, the version from 2023 (D5)
+# Android 14
 android-minSdk = "34"
 android-targetSdk = "37"
 jvmTarget = "17"

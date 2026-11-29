@@ -9,10 +9,6 @@ import com.sauerwein.booktracker.ui.navigation.Navigator
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
-/**
- * Orchestrates [AccountScreen] for [AccountKey]: gets [AccountViewModel] from Koin, passes every event to
- * it and turns its effects into navigation (D53). Koin collects it as a [ScreenDestination] (D48).
- */
 @Singleton
 internal class AccountDestination : ScreenDestination<AccountKey>(AccountKey::class) {
     @Composable

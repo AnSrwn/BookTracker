@@ -13,13 +13,7 @@ data class SnackbarMessage(
     val text: String,
 )
 
-/**
- * The app-wide snackbar queue (D55, D57). A destination turns a message effect of its ViewModel
- * into text and calls [show]. [GlobalSnackbarHost] in the app shell shows [current] with
- * Material's snackbar, which reads it to screen readers and respects accessibility timeouts, and
- * calls [dismiss] when it is done. The queue lives here, so a message survives a screen or tab
- * change: on iOS the next visible tab shows the same message.
- */
+/** App-wide snackbar queue. It lives outside the screens, so a message survives a screen or tab change. */
 @Singleton
 class SnackbarController {
     private data class Queue(
@@ -30,7 +24,6 @@ class SnackbarController {
     // Updated atomically, so show and dismiss are safe from any thread
     private val queue = MutableStateFlow(Queue())
 
-    /** The message to show now, or null. */
     val current: Flow<SnackbarMessage?> = queue.map { it.messages.firstOrNull() }.distinctUntilChanged()
 
     fun show(text: String) {

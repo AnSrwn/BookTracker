@@ -1,5 +1,3 @@
-// A feature module: screens and ViewModels of one tab. Features never depend on each other;
-// they navigate through the keys in shared/ui/navigation.
 plugins {
     id("booktracker.kmp-compose")
     id("booktracker.koin")

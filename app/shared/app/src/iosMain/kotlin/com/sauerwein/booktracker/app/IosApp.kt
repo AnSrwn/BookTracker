@@ -14,12 +14,9 @@ import com.sauerwein.booktracker.ui.designsystem.BookTrackerTheme
 import com.sauerwein.booktracker.ui.navigation.AppTab
 import platform.UIKit.UIViewController
 
-/**
- * Entry point for the Swift side (`IosApp.shared` in Swift). The native `UITabBarController`
- * holds one of these view controllers per tab; each has its own Compose root and back stack.
- */
+/** Entry point for Swift (`IosApp.shared`). The native tab bar holds one of its view controllers per tab. */
 object IosApp {
-    /** Call once from the AppDelegate. [flavorId] comes from the build configuration, `dev` or `prod`. */
+    /** Call once from the AppDelegate. */
     fun start(flavorId: String) = initKoin(flavorId)
 
     fun bookshelfViewController(): UIViewController = tabViewController(AppTab.BOOKSHELF)
@@ -31,8 +28,7 @@ object IosApp {
     private fun tabViewController(tab: AppTab): UIViewController =
         ComposeUIViewController {
             BookTrackerTheme {
-                // Each tab is its own Compose root that stays alive, so its state lives as long as the tab.
-                // Every tab shows the global snackbar above the native tab bar (D55)
+                // Each tab is its own Compose root that stays alive, so its state lives as long as the tab
                 Box(Modifier.fillMaxSize()) {
                     TabContent(rememberTabState(tab))
                     GlobalSnackbarHost(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))

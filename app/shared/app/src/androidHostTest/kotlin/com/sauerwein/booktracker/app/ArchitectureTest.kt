@@ -7,13 +7,8 @@ import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
 /**
- * The module rules of ADR-002 / D39 that Gradle cannot see (D42), as an allow-list per layer:
- * core imports no other layer, data only core, ui only core and ui, and a feature no other feature.
- * Only shared/app may import everything. Plus the Koin layout of ADR-007: modules in `.di`
- * packages (D45) and fully annotated for discovery (D46), no DSL/KSP/service locator, and the
- * screen layout of ADR-003: one package per screen with contract, screen, ViewModel and destination,
- * found by Koin (D48, D49, D51, D52). Konsist reads the production sources of every module in
- * app/, so these tests cover all modules from here.
+ * Rules of ADR-002, ADR-003 and ADR-007 that the compiler does not check. Konsist reads the
+ * production sources of every module in app/, so these tests cover all modules from here.
  */
 class ArchitectureTest {
     private val files = Konsist.scopeFromProduction().files
@@ -58,9 +53,8 @@ class ArchitectureTest {
     }
 
     /**
-     * Every module is a root module (D45, D46): without `@Configuration` or `@ComponentScan`,
-     * `@KoinApplication` silently misses it at runtime. The scan covers exactly its own Gradle
-     * module's package, so a copied module cannot scan another feature (review F23).
+     * Without `@Configuration` or `@ComponentScan`, `@KoinApplication` silently misses a module at
+     * runtime. A scan of exactly the own package stops a copied module from scanning another feature.
      */
     @Test
     fun everyModuleIsARootModuleThatScansItsOwnPackage() {
@@ -76,7 +70,7 @@ class ArchitectureTest {
             }
     }
 
-    /** DSL modules, KSP, service locators and the classic `startKoin` bypass the compile-time graph check (review F24). */
+    /** These bypass the compile-time graph check. */
     @Test
     fun noKoinDslKspOrServiceLocator() {
         files.assertTrue { file ->
@@ -87,9 +81,8 @@ class ArchitectureTest {
     }
 
     /**
-     * Koin collects a destination only as a `@Singleton` class whose direct parent is
-     * `ScreenDestination` (auto-bind covers direct parents only). An `object`, a missing
-     * `@Singleton` or an in-between base class compiles but crashes on navigation (D48, review F28).
+     * Koin auto-binds direct parents only. An `object`, a missing `@Singleton` or a base class in
+     * between compiles, but the screen is never collected and navigation crashes.
      */
     @Test
     fun everyDestinationIsACollectableSingletonInAScreenPackage() {
@@ -104,10 +97,6 @@ class ArchitectureTest {
             .assertTrue { it.extends("ScreenDestination") && it.hasAnnotation("Singleton") && it.isInScreenPackage() }
     }
 
-    /**
-     * Every screen has a contract, a screen, a ViewModel and a destination (D52, D54), and the
-     * destination always gets its ViewModel, because all events go through it (D53).
-     */
     @Test
     fun everyScreenHasContractScreenViewModelAndDestination() {
         val screenFiles = files.filter { it.isInScreenPackage() }
@@ -121,7 +110,6 @@ class ArchitectureTest {
             }
     }
 
-    /** ViewModels are found by Koin through `@KoinViewModel` and sit next to their screen (D49). */
     @Test
     fun everyViewModelIsAKoinViewModelInAScreenPackage() {
         Konsist
@@ -131,10 +119,6 @@ class ArchitectureTest {
             .assertTrue { it.hasAnnotation("KoinViewModel") && it.isInScreenPackage() }
     }
 
-    /**
-     * Screens are stateless: they get state and events, never a ViewModel, Koin or callbacks.
-     * Only the destination gets the ViewModel with `koinViewModel()` (D49).
-     */
     @Test
     fun screensKnowNoViewModelAndOnlyDestinationsGetOne() {
         files
@@ -148,7 +132,7 @@ class ArchitectureTest {
             .assertTrue { it.name.endsWith("Destination") }
     }
 
-    /** The destination orchestrates; a screen gets only `state` and `onEvent`, so it works in a preview (D49). */
+    /** So that every screen works in a preview. */
     @Test
     fun screensTakeOnlyStateAndOnEvent() {
         files
@@ -158,7 +142,6 @@ class ArchitectureTest {
             .assertTrue { screen -> screen.parameters.all { it.name in setOf("state", "onEvent", "modifier") } }
     }
 
-    /** State, Event and Effect of a screen live in its contract, which holds nothing else (D52). */
     @Test
     fun contractTypesLiveOnlyInContractFiles() {
         val screenFiles = files.filter { it.isInScreenPackage() }
@@ -172,7 +155,6 @@ class ArchitectureTest {
             }
     }
 
-    /** A screen file holds only its composable, a ViewModel file only its ViewModel (D52). */
     @Test
     fun screenAndViewModelFilesHoldNoOtherTypes() {
         val screenFiles = files.filter { it.isInScreenPackage() }
@@ -185,9 +167,8 @@ class ArchitectureTest {
     }
 
     /**
-     * A destination passes every event on unchanged and never handles one itself (D53). If it
-     * handled an event, the ViewModel would need a no-op branch for it, and a new navigation event
-     * could get lost again (review F27, F31). So a destination never names its own event type.
+     * If a destination handled an event, the ViewModel would need a no-op branch for it, and a new
+     * event could get lost. A destination that never names its event type cannot handle one.
      */
     @Test
     fun destinationsNeverHandleEvents() {
@@ -199,11 +180,7 @@ class ArchitectureTest {
             }
     }
 
-    /**
-     * Messages go through the global `SnackbarController` (D55): only ui/common draws snackbars, and
-     * outside ui/common and shared/app only destinations call the controller, never a ViewModel
-     * (review F34). Comments may name the controller (review F35).
-     */
+    /** Comments may name the controller; only code counts. */
     @Test
     fun onlyUiCommonDrawsSnackbarsAndOnlyDestinationsShowMessages() {
         val outsideCommon = files.filter { !it.packageName().isIn("$UI.common") }
@@ -218,7 +195,6 @@ class ArchitectureTest {
             .assertTrue { it.name.endsWith("Destination") }
     }
 
-    /** Files in [layer] may import from the app's own packages only when they are in [allowed]. */
     private fun assertLayerImportsOnly(
         layer: String,
         allowed: List<String>,
@@ -237,7 +213,6 @@ class ArchitectureTest {
 
     private fun KoFileDeclaration.isInScreenPackage() = isScreenPackage(packageName())
 
-    /** Names of the top-level classes, interfaces and objects of a file. */
     private fun KoFileDeclaration.topLevelTypeNames() =
         classes(includeNested = false).map { it.name } +
             interfaces(includeNested = false).map { it.name } +
@@ -252,14 +227,12 @@ class ArchitectureTest {
         indirect: Boolean = false,
     ) = parents(indirectParents = indirect).any { it.name.substringBefore('<') == simpleName }
 
-    /** The package argument of `@ComponentScan("…")`, or null without one. */
     private fun KoClassDeclaration.componentScanPackage(): String? =
         annotations
             .firstOrNull { it.name == "ComponentScan" }
             ?.text
             ?.let { Regex("\"([^\"]+)\"").find(it)?.groupValues?.get(1) }
 
-    /** `…ui.feature.<feature>.<screen>`, not the feature root, `di` or `resources`. */
     private fun KoClassDeclaration.isInScreenPackage() = isScreenPackage(packagee?.name.orEmpty())
 
     /** `…ui.feature.<feature>.<screen>`, not the feature root, `di` or `resources`. */
@@ -268,7 +241,7 @@ class ArchitectureTest {
         return name.startsWith("$FEATURE.") && rest.size == 2 && rest[1] !in setOf("di", "resources")
     }
 
-    /** True for the package or name [prefix] itself and everything below it, not for `…dataX`. */
+    /** Not true for `…dataX` under `…data`. */
     private fun String.isIn(prefix: String) = this == prefix || startsWith("$prefix.")
 
     private companion object {
@@ -280,7 +253,6 @@ class ArchitectureTest {
         const val APP = "$ROOT.app"
         val SNACKBAR_PACKAGES = listOf("androidx.compose.material3", "androidx.compose.material")
 
-        /** Block and line comments, KDoc included. */
         val COMMENTS = Regex("""/\*[\s\S]*?\*/|//[^\n]*""")
         val FORBIDDEN_KOIN_IMPORTS =
             listOf(

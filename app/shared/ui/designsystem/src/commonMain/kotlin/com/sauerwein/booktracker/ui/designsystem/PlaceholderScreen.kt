@@ -20,7 +20,6 @@ import com.sauerwein.booktracker.ui.designsystem.resources.Res
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_back
 import org.jetbrains.compose.resources.painterResource
 
-/** A screen that is not built yet. Replaced feature by feature. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceholderScreen(

@@ -36,17 +36,12 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.sauerwein.booktracker.ui.designsystem.resources.Res as DesignRes
 
-/**
- * Android shell: a Material 3 navigation bar over one back stack per tab. iOS uses a native
- * `UITabBarController` instead (see ios/), with the same [TabContent] inside each tab.
- */
 @Composable
 fun AndroidAppRoot() {
     BookTrackerTheme {
         var selectedTab by rememberSaveable { mutableStateOf(AppTab.BOOKSHELF) }
-        // All three tabs stay in composition, so switching keeps each tab's ViewModels and state (review F1)
-        // key(tab) gives each tab its own composite key; without it the three calls from this loop
-        // would share remembered state and ViewModel stores (review F15)
+        // All tabs stay in composition, so a hidden tab keeps its ViewModels and state.
+        // Without key(tab) the calls from this loop would share remembered state and ViewModel stores.
         val tabs = AppTab.entries.associateWith { tab -> key(tab) { rememberTabState(tab) } }
         val current = tabs.getValue(selectedTab)
 
@@ -56,8 +51,7 @@ fun AndroidAppRoot() {
         }
 
         // The keyboard covers the navigation bar, and the Scaffold puts the snackbar right above
-        // the bar. So the host lifts the snackbar only by the part of the keyboard that is
-        // higher than the bar (review F33).
+        // the bar. So the host lifts the snackbar only by the part of the keyboard above the bar.
         var bottomBarHeight by remember { mutableIntStateOf(0) }
 
         Scaffold(

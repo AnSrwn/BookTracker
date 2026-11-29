@@ -16,11 +16,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
-/**
- * Orchestrates [AddBookScreen] for [AddBookKey]: gets [AddBookViewModel] from Koin, passes every
- * event to it, and turns its effects into navigation or a message for the global
- * [SnackbarController] (D53, D55). Koin collects it as a [ScreenDestination] (D48).
- */
 @Singleton
 internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::class) {
     @Composable

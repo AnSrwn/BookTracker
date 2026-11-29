@@ -65,7 +65,7 @@ bash_case "./gradlew test > out.txt" allow 'cd app && ./gradlew test > out.txt 2
 bash_case "./gradlew build | tee log" allow './gradlew build | tee build.log'
 bash_case "path with -m-like part" allow 'ls some-module/src'
 
-# Commit and push: plain forms pass (the clients ask), disguised forms are denied (D11)
+# Commit and push: plain forms pass (the clients ask), disguised forms are denied
 bash_case "plain commit" allow 'git commit -m "Add x"'
 bash_case "plain commit, unquoted message" allow 'git commit -m fix'
 bash_case "commit message with -> and gradlew" allow 'git commit -m "Map a -> b, gradlew wrapper docs"'

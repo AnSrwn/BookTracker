@@ -3,10 +3,7 @@ package com.sauerwein.booktracker.app
 import com.sauerwein.booktracker.ui.common.ScreenDestination
 import org.koin.core.annotation.Singleton
 
-/**
- * Every screen of the app. Koin fills [all] with each `@Singleton` class that extends
- * [ScreenDestination], from all feature modules (D48), so no feature keeps a list.
- */
+/** Koin fills [all] with every `@Singleton` subclass of [ScreenDestination] from all modules. */
 @Singleton
 class ScreenDestinations(
     val all: List<ScreenDestination<*>>,

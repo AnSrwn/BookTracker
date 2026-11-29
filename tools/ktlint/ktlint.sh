@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the ktlint version pinned in this folder (D31). On first use it downloads that version into a
+# Runs the ktlint version pinned in this folder. On first use it downloads that version into a
 # cache outside Git and checks its SHA-256, so every clone and both agents use the same ktlint.
 #
 #   tools/ktlint/ktlint.sh app          check all Kotlin files under app/

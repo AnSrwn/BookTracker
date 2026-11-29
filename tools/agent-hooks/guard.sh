@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Claude: Edit|Write|MultiEdit|Bash, Codex: apply_patch|Edit|Write|Bash).
-# - Blocks changes to secrets and machine files (D8): .env files, local.properties, the Gradle
+# - Blocks changes to secrets and machine files: .env files, local.properties, the Gradle
 #   wrapper of this repo. The agent should ask the user instead.
 # - Blocks `git` with global options before `commit`/`push` (`git -C dir commit`): the approval
-#   prompts of both clients (D11) match only plain `git commit` / `git push`.
+#   prompts of both clients match only plain `git commit` / `git push`.
 # The shell checks catch obvious writes only; they are no sandbox.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -45,7 +45,7 @@ done < <(edited_paths "$input")
 command="$(bash_command "$input")"
 
 # Drop text that is no command: commit messages (-m, -am, --message) and heredoc bodies. The
-# heredoc's first line stays, so `cat > app/local.properties <<EOF` is still checked (review F22)
+# heredoc's first line stays, so `cat > app/local.properties <<EOF` is still checked
 command="$(perl -0777 -pe '
     s/(?<![^\s;&|(])(?:-[A-Za-z]*m|--message)(?:=|\s+)(?:"(?:[^"\\]|\\.)*"|\x27[^\x27]*\x27|[^\s"\x27]+)//g;
     s/<<-?[ \t]*(["\x27]?)(\w+)\1([^\n]*)\n(?:.*?\n)?[ \t]*\2[ \t]*(?=\n|$)/<<$2$3/gs;
@@ -53,7 +53,7 @@ command="$(perl -0777 -pe '
 
 # `git commit` / `git push` must be plain where a command starts (start, ; && || | ( $( ` newline,
 # then, do, else, !). Env assignments, a path to git, options before the subcommand or a nested
-# shell (`sh -c "git … commit"`) skip the approval prompts (D11). Quoted text only mentions the
+# shell (`sh -c "git … commit"`) skip the approval prompts. Quoted text only mentions the
 # words (grep "git commit", PR bodies) and is not checked.
 if perl -e '
     my $c = $ARGV[0];
@@ -72,7 +72,7 @@ if perl -e '
 fi
 
 # Leave out what cannot write a protected repo file: the Gradle cache in the home folder and the
-# .env templates. Quote characters are dropped, quoted paths stay (review F16)
+# .env templates. Quote characters are dropped, quoted paths stay
 scan="$(sed -E "s/[\"']//g; s#(~|\\\$HOME|\\\$\\{HOME\\})/\\.gradle[^[:space:]]*##g; s/\\.env\\.(example|sample)//g" <<<"$command")"
 target='(\.env([.][A-Za-z0-9_-]+)?([[:space:];|&)]|$)|local\.properties|gradle/wrapper/|gradlew(\.bat)?([[:space:];|&)]|$))'
 # Writers whose arguments are all written or removed

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PostToolUse hook (Claude: Edit|Write|MultiEdit, Codex: apply_patch|Edit|Write).
-# Formats the Kotlin files under app/ that the tool just changed, with the pinned ktlint (D26).
+# Formats the Kotlin files under app/ that the tool just changed, with the pinned ktlint.
 # What ktlint cannot fix goes back to the agent as feedback (exit 2). If ktlint itself cannot run
 # (no network on first use, checksum mismatch), that is reported as a hook error, not as a lint finding.
 set -uo pipefail

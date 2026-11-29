@@ -26,11 +26,6 @@ import com.sauerwein.booktracker.ui.feature.addbook.resources.add_book_search_la
 import com.sauerwein.booktracker.ui.feature.addbook.resources.add_book_title
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Root of the add-book tab (D4): search field on top, then "scan" and "add manually". Gets only
- * [state] and [onEvent], so it works in a preview without a ViewModel (D49). [AddBookDestination]
- * orchestrates it.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddBookScreen(
