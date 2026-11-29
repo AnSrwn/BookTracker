@@ -199,6 +199,25 @@ class ArchitectureTest {
             }
     }
 
+    /**
+     * Messages go through the global `SnackbarController` (D55): only ui/common draws snackbars, and
+     * outside ui/common and shared/app only destinations call the controller, never a ViewModel
+     * (review F34). Comments may name the controller (review F35).
+     */
+    @Test
+    fun onlyUiCommonDrawsSnackbarsAndOnlyDestinationsShowMessages() {
+        val outsideCommon = files.filter { !it.packageName().isIn("$UI.common") }
+        outsideCommon.assertTrue { file ->
+            file.imports.none { import ->
+                SNACKBAR_PACKAGES.any { import.name.startsWith("$it.Snackbar") || (import.isWildcard && import.name == it) }
+            }
+        }
+        outsideCommon
+            .filter { !it.packageName().isIn(APP) }
+            .filter { Regex("""\bSnackbarController\b""").containsMatchIn(it.text.replace(COMMENTS, "")) }
+            .assertTrue { it.name.endsWith("Destination") }
+    }
+
     /** Files in [layer] may import from the app's own packages only when they are in [allowed]. */
     private fun assertLayerImportsOnly(
         layer: String,
@@ -258,6 +277,11 @@ class ArchitectureTest {
         const val DATA = "$ROOT.data"
         const val UI = "$ROOT.ui"
         const val FEATURE = "$ROOT.ui.feature"
+        const val APP = "$ROOT.app"
+        val SNACKBAR_PACKAGES = listOf("androidx.compose.material3", "androidx.compose.material")
+
+        /** Block and line comments, KDoc included. */
+        val COMMENTS = Regex("""/\*[\s\S]*?\*/|//[^\n]*""")
         val FORBIDDEN_KOIN_IMPORTS =
             listOf(
                 "org.koin.dsl",

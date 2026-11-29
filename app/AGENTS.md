@@ -27,7 +27,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | `shared/core` | Models, use cases, repository interfaces. Pure Kotlin | Compose, Ktor, Room, platform code |
 | `shared/data` | Backend API (Ktor), auth, Room database, repository implementations, `AppFlavor`/`AppEnvironment` | UI |
 | `shared/ui/navigation` | One `@Serializable` key per screen in `AppNavKey.kt`, tabs | UI, logic |
-| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination` | Look, feature code |
+| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost` | Look, feature code |
 | `shared/ui/designsystem` | Theme, shared components, icons | Feature logic |
 | `shared/ui/feature/<tab>` | Screens, ViewModels, destinations, strings of one tab | Code of another feature, `data` |
 | `shared/app` | Koin start (`app/di/AppKoin.kt`), tab roots, iOS entry point `IosApp` | Feature code |
@@ -56,8 +56,9 @@ Each screen has its own package `ui.feature.<feature>.<screen>` with one file pe
 
 Rules:
 
-- `XScreen` takes only `state` and `onEvent` (and `modifier`). Callbacks, snackbar hosts or ViewModels are not parameters; the destination places a snackbar host around the screen if needed.
+- `XScreen` takes only `state` and `onEvent` (and `modifier`). Callbacks, snackbar hosts or ViewModels are not parameters.
 - Every event goes to the ViewModel; the destination never handles an event itself and never names its `XEvent` type (Konsist checks it). The ViewModel answers with effects, also for plain navigation (`XEvent.YClicked -> sendEffect(XEffect.OpenY)`), and the destination turns effects into `navigator` calls or messages. The ViewModel's `when` over the events is exhaustive, so a new event cannot get lost.
+- Messages for the user are effects too. The destination resolves the text and calls `SnackbarController.show(text)`; `GlobalSnackbarHost` in the app shell shows it, also after a screen or tab change. Only destinations call the controller, never a ViewModel or a screen; Material snackbar types are used only in `ui/common` (Konsist checks both).
 - Every screen has all four files, also a placeholder without state: then the ViewModel is `ScreenViewModel<Unit, XEvent, XEffect>(Unit)` and the screen is `XScreen(onEvent)`.
 - Every ViewModel has a unit test: event in, state or effect out.
 - Koin collects every `@Singleton` destination; there are no lists to maintain.
