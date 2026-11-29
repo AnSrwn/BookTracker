@@ -23,7 +23,7 @@ private const val AUTHOR_ROLE = "aut"
 /** What DNB writes into `245$n` when a part has no number. It is not part of the title. */
 private val PART_NUMBER_UNKNOWN = setOf("[...]", "[…]")
 
-/** Between the main title (with its part number) and the part title: *Eragon 1 – Das Vermächtnis…* (Q2). */
+/** Between the main title (with its part number) and the part title: *Eragon 1 – Das Vermächtnis…*. */
 private const val PART_TITLE_SEPARATOR = " – "
 
 private val IDN = Regex("[0-9]{8,9}[0-9X]")
@@ -50,8 +50,8 @@ internal fun idnOrNull(value: String): SourceRecordId? = value.takeIf(IDN::match
 /**
  * MARC21 → [BookCandidate], by hand for the six fields we need (docs/book-data.md). Returns `null`
  * for a record we must not use: not print (ADR-008), no title, no IDN, or — on an ISBN lookup — not
- * carrying the asked ISBN as a valid `020$a`. A record without an author is kept with none (9.10 Q9):
- * the Duden, the Bible, an anonymous epic. Editors and issuing bodies are never made authors (Q11).
+ * carrying the asked ISBN as a valid `020$a`. A record without an author is kept with none:
+ * the Duden, the Bible, an anonymous epic. Editors and issuing bodies are never made authors.
  */
 class DnbMapper(private val descriptor: SourceDescriptor) {
 
@@ -117,7 +117,7 @@ class DnbMapper(private val descriptor: SourceDescriptor) {
                 ?.substring(FIXED_FIELD_LANGUAGE)?.let(Language::ofOrNull)
 
     /**
-     * `$a $n – $p` (Q2), walked in subfield order so each part number stays with its part:
+     * `$a $n – $p`, walked in subfield order so each part number stays with its part:
      * every `$n` (unless it is DNB's "no number" placeholder) follows with a space, every `$p`
      * with ` – `. `$a Gesammelte Werke $n 2 $p Romane $n 1 $p Tschick` → *Gesammelte Werke 2 –
      * Romane 1 – Tschick*.

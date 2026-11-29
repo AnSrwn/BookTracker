@@ -36,7 +36,7 @@ private val THREE_TO_TWO_LETTER: Map<String, String> = TWO_LETTER
 /**
  * A book's language as a BCP 47 primary language subtag: the two-letter ISO 639-1 code where
  * one exists (`de`, `en`), else the three-letter code — what Android's and iOS' locales use, so
- * the app can name it in the user's language (9.9 Q9).
+ * the app can name it in the user's language.
  *
  * The one normalisation for every input: a full tag keeps only its language (`de-AT` → `de`), and
  * the ISO 639-2 codes libraries send map to the two-letter code (`ger`, `deu` → `de`). A source and

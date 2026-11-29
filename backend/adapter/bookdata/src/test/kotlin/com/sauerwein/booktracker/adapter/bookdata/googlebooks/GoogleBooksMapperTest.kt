@@ -46,7 +46,7 @@ class GoogleBooksMapperTest {
         assertFalse(candidate.persistableInPublicCatalog)
     }
 
-    /** 9.9 Q3: Google sends ISO 639-1, sometimes a full tag; both become the language subtag. */
+    /** Google sends ISO 639-1, sometimes a full tag; both become the language subtag. */
     @Test
     fun `reads the volume's language`() {
         assertEquals(Language.of("de"), mapper.toCandidate(volume)?.language)
@@ -73,7 +73,7 @@ class GoogleBooksMapperTest {
         assertNull(map(volume.volumeInfo!!.copy(pageCount = 0))?.pageCount)
     }
 
-    /** Library scans carry only `OTHER` identifiers (wYAkAQAAMAAJ); the search then drops the hit (D8). */
+    /** Library scans carry only `OTHER` identifiers (wYAkAQAAMAAJ); the search then drops the hit. */
     @Test
     fun `leaves the ISBN empty for a library scan`() {
         val candidate = map(volume.volumeInfo!!.copy(industryIdentifiers = listOf(GoogleIndustryIdentifier("OTHER", "UOM:39076002505696"))))
@@ -101,7 +101,7 @@ class GoogleBooksMapperTest {
         assertNull(mapper.toCandidate(GoogleVolume(id = "x", volumeInfo = null)))
     }
 
-    /** 9.10 Q9: a book may have no author. */
+    /** A book may have no author. */
     @Test
     fun `keeps a volume without an author, with none`() {
         assertEquals(emptyList(), map(volume.volumeInfo!!.copy(authors = null))?.authors)

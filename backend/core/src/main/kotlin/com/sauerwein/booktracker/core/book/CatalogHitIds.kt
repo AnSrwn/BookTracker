@@ -19,16 +19,16 @@ private const val TAG_BYTES = 16
 private const val MIN_SECRET_BYTES = 32
 
 /**
- * Opaque ids for search hits that are not stored yet (D28). The id carries what the hit is —
+ * Opaque ids for search hits that are not stored yet. The id carries what the hit is —
  * its ISBN, and for a hit that may enter the catalog by itself also its own source record as the
- * fallback (9.9 Q10, Q13) — and a signature over it, so the app can hand it back but cannot forge
+ * fallback — and a signature over it, so the app can hand it back but cannot forge
  * or alter it. Opaque, not secret: the payload is only base64, so whoever decodes it can read the
  * provider. The app must not, and never needs to — it hands the id back as it is. No server state:
  * any instance with the same secret can read any id.
  *
  * Format: `h2.<base64url payload>.<base64url tag>`, payload `i:<isbn13>` or
  * `i:<isbn13>:<source>:<record>`. The kind is part of the signed payload. Ids of the former
- * record kind (`r:`, before 9.9) no longer decode: no app held them, and they lived only as long
+ * record kind (`r:`) no longer decode: no app held them, and they lived only as long
  * as a search result.
  */
 class CatalogHitIds(secret: ByteArray) {

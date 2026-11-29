@@ -37,7 +37,7 @@ interface BookRepository {
 
     /**
      * Inserts a public catalog row, or returns the approved one already stored for the same
-     * `(source, sourceId)` exactly as it is: a stored row is never refreshed by a lookup (9.9 Q16).
+     * `(source, sourceId)` exactly as it is: a stored row is never refreshed by a lookup.
      * Returns `null`, changing nothing, if that record exists as a row that is not approved — a
      * review decision is never overwritten by a lookup. Throws `ConflictException` if another
      * catalog row already holds the ISBN.

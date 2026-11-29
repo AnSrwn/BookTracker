@@ -22,8 +22,8 @@ private val GERMAN = Language.of("de")
 
 /**
  * Pins how the shipped `application.yaml` binds the source order and the field precedence —
- * "DNB first for German-language editions" must not be lost silently to a renamed key or property
- * (review F6). A plain unit test: Spring Boot's `Binder` as a library, no application context.
+ * "DNB first for German-language editions" must not be lost silently to a renamed key or property.
+ * A plain unit test: Spring Boot's `Binder` as a library, no application context.
  */
 class BookDataPrecedenceBindingTest {
 

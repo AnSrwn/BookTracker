@@ -17,10 +17,10 @@ private const val LOCAL_SEARCH_LIMIT = 20
  * An ISBN typed into search is resolved like a scan by [ResolveIsbnUseCase], storing included.
  *
  * Text: local hits first. With at least [minLocalHits] of them the source is not asked at all;
- * with fewer, the source's hits are appended. Text search only reads (D27): a source hit is
+ * with fewer, the source's hits are appended. Text search only reads: a source hit is
  * stored when a user adds it, from the full record — never as the thin record a search returns.
  *
- * Outages (9.7 D2, D4): with local hits a failing source only shortens the list; without any,
+ * Outages: with local hits a failing source only shortens the list; without any,
  * the failure is the answer (503), so an outage never looks like "no such book".
  */
 class SearchCatalogUseCase(
@@ -59,11 +59,10 @@ class SearchCatalogUseCase(
     }
 
     /**
-     * 9.7 D10: a hit is dropped when an earlier catalog result already has its ISBN. External hits
-     * arrive merged per ISBN from the source (9.9); a stored row is never merged with them but
+     * A hit is dropped when an earlier catalog result already has its ISBN. External hits
+     * arrive merged per ISBN from the source; a stored row is never merged with them but
      * shown as stored, because that is the row the user would add. The caller's private books
-     * suppress nothing (A4): a catalog copy and a private copy of one ISBN may sit side by side
-     * (9.6 D12).
+     * suppress nothing: a catalog copy and a private copy of one ISBN may sit side by side.
      */
     private fun withoutIsbnDuplicates(results: List<BookCandidate>): List<BookCandidate> {
         val seen = mutableSetOf<Isbn>()

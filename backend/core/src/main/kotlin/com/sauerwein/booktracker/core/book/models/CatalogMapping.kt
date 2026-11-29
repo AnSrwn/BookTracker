@@ -12,8 +12,8 @@ val BookCandidate.isCatalogEligible: Boolean
 
 /**
  * Whether a hit not yet in the catalog may be offered for adding: eligible, and an ISBN so the
- * stored row can be matched to a later scan (D22). Adding resolves the ISBN first (9.9 Q10) and
- * falls back to the hit's own full record (D29).
+ * stored row can be matched to a later scan. Adding resolves the ISBN first and
+ * falls back to the hit's own full record.
  */
 val BookCandidate.isAddable: Boolean
     get() = isCatalogEligible && isbn != null
@@ -21,9 +21,9 @@ val BookCandidate.isAddable: Boolean
 /**
  * How the app can add this result, or `null` if it cannot: the one rule, for every source.
  * A stored book by its id. Every other hit by its ISBN, which adding resolves like a scan, so a
- * row looks the same however it was added (9.9 Q10) and a hit whose data may not be stored never
- * enters the catalog itself (9.7 D1, D6). An eligible hit also carries its own record, the
- * fallback when its ISBN resolves to nothing (D29).
+ * row looks the same however it was added and a hit whose data may not be stored never
+ * enters the catalog itself. An eligible hit also carries its own record, the
+ * fallback when its ISBN resolves to nothing.
  */
 val BookCandidate.addRef: CatalogBookRef?
     get() = when {
@@ -35,7 +35,7 @@ val BookCandidate.addRef: CatalogBookRef?
 
 /**
  * A hit whose data may not be stored, and which has no ISBN to resolve, can be neither added
- * nor copied into a private book (9.7 D6, D8): it is not shown at all.
+ * nor copied into a private book: it is not shown at all.
  */
 val BookCandidate.isDeadEnd: Boolean
     get() = bookId == null && !persistableInPublicCatalog && isbn == null

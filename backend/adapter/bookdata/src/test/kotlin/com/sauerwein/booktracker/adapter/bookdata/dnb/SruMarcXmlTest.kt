@@ -71,7 +71,7 @@ class SruMarcXmlTest {
         assertTrue("Query syntax error" in failure.message.orEmpty())
     }
 
-    /** F3: `007` repeats once per physical component; the first one describes the main item. */
+    /** `007` repeats once per physical component; the first one describes the main item. */
     @Test
     fun `keeps every occurrence of a repeated control field, in order`() {
         val audiobook = tschickRecords().single { it.control("001") == "1388606216" }
@@ -80,7 +80,7 @@ class SruMarcXmlTest {
         assertTrue(audiobook.control("007")!!.startsWith("s"))
     }
 
-    // Only an answer of the expected shape can be a miss (review F1, R13)
+    // Only an answer of the expected shape can be a miss
 
     @Test
     fun `an XML answer that is not an SRU response is a failure`() {
@@ -122,7 +122,7 @@ class SruMarcXmlTest {
         assertFailsWith<DnbException> { parse("<searchRetrieveResponse><records>") }
     }
 
-    /** R5: third-party XML must not make us read a local file (XXE). */
+    /** Third-party XML must not make us read a local file (XXE). */
     @Test
     fun `refuses a document type declaration and reads no external entity`() {
         val secret = Files.createTempFile("dnb-xxe", ".txt")

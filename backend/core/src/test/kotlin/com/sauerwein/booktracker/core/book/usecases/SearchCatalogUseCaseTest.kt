@@ -144,7 +144,7 @@ class SearchCatalogUseCaseTest {
         assertTrue(useCase(source)("eragon").isEmpty())
     }
 
-    /** D27: search only reads. A hit enters the catalog when a user adds it, from the full record. */
+    /** Search only reads. A hit enters the catalog when a user adds it, from the full record. */
     @Test
     fun `never stores a source hit, not even one with an ISBN`() {
         val hit = testCandidate(title = "Eragon", isbn = Isbn.of("9780375826689"))
@@ -178,9 +178,9 @@ class SearchCatalogUseCaseTest {
         assertEquals(BookKind.PRIVATE, hits.getValue("Eragon, signed").kind)
     }
 
-    // Outages (9.7 D2, D4)
+    // Outages
 
-    /** D2: with local hits a failing source only shortens the answer. */
+    /** With local hits a failing source only shortens the answer. */
     @Test
     fun `returns the local hits when the sources fail`() {
         bookRepository.seed(testBook(ownerId = null, title = "Eragon"))
@@ -189,7 +189,7 @@ class SearchCatalogUseCaseTest {
         assertEquals(listOf("Eragon"), useCase(source)("eragon").map { it.title })
     }
 
-    /** D4: without local hits an outage is the answer, never an empty list that reads as "no such book". */
+    /** Without local hits an outage is the answer, never an empty list that reads as "no such book". */
     @Test
     fun `fails when the sources fail and there is nothing local`() {
         val source = FakeBookMetadataSource(searchFailure = SourceUnavailableException(TEST_SOURCE))
@@ -204,7 +204,7 @@ class SearchCatalogUseCaseTest {
         assertFailsWith<SourceUnavailableException> { useCase(source)("eragon") }
     }
 
-    // Hits whose data may not be stored (9.7 D6, D8)
+    // Hits whose data may not be stored
 
     @Test
     fun `drops a hit that may not be stored and has no ISBN`() {
@@ -226,9 +226,9 @@ class SearchCatalogUseCaseTest {
         assertEquals(listOf("Eragon"), useCase(source)("eragon").map { it.title })
     }
 
-    // ISBN dedupe (9.7 D10, A4)
+    // ISBN dedupe
 
-    /** E7e: the first hit with an ISBN wins as it is; merging fields is 9.9. */
+    /** The first hit with an ISBN wins as it is; merging fields is the source's job. */
     @Test
     fun `keeps only the first hit per ISBN`() {
         val source = FakeBookMetadataSource(
@@ -242,7 +242,7 @@ class SearchCatalogUseCaseTest {
         assertEquals(listOf("Eragon (first)", "Eragon, German"), useCase(source)("eragon").map { it.title })
     }
 
-    /** E7f: a stored catalog book beats any hit for its ISBN. */
+    /** A stored catalog book beats any hit for its ISBN. */
     @Test
     fun `drops a hit whose ISBN is already a local catalog book`() {
         bookRepository.seed(testBook(ownerId = null, title = "Eragon", isbn = ERAGON_US))
@@ -253,7 +253,7 @@ class SearchCatalogUseCaseTest {
         assertEquals(listOf("Eragon"), useCase(source)("eragon").map { it.title })
     }
 
-    /** E7g / A4: a private copy does not hide the catalog book for the same ISBN (9.6 D12). */
+    /** A private copy does not hide the catalog book for the same ISBN. */
     @Test
     fun `a private book with the ISBN does not hide the hit`() {
         bookRepository.seed(testBook(ownerId = user, title = "Eragon, my copy", isbn = ERAGON_US))

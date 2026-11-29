@@ -33,7 +33,7 @@ class FindBookByIsbnUseCaseTest {
         assertEquals(candidate.copy(bookId = stored.id, kind = BookKind.CATALOG), found)
     }
 
-    /** 9.10 R13 (review R1-5): the Duden has no author — a found book, stored like any other. */
+    /** The Duden has no author — a found book, stored like any other. */
     @Test
     fun `stores and returns a book without an author`() {
         val candidate = testCandidate(title = "Duden", isbn = isbn).copy(authors = emptyList())
@@ -79,7 +79,6 @@ class FindBookByIsbnUseCaseTest {
         assertEquals(emptyList(), source.lookedUpIsbns)
     }
 
-    /** 9.5's "Done when", at the use-case level. */
     @Test
     fun `resolving the same ISBN twice asks the source once and stores one catalog row`() {
         val source = FakeBookMetadataSource(isbnResult = testCandidate(title = "Eragon", isbn = isbn))

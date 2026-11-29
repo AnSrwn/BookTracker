@@ -69,7 +69,7 @@ class InMemoryBookRepository : BookRepository {
         }
         // Only an approved row is handed out; a non-approved one stays untouched and nothing is returned
         if (existing != null && existing.id in unapproved) return null
-        // `ON CONFLICT … DO NOTHING`: a stored row is returned as it is, never refreshed (9.9 Q16)
+        // `ON CONFLICT … DO NOTHING`: a stored row is returned as it is, never refreshed
         if (existing != null) return existing
         requireUniqueCatalogIsbn(book)
         books[book.id] = book

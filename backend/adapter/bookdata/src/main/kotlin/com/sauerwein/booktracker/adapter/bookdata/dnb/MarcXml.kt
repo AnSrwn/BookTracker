@@ -59,7 +59,7 @@ data class MarcRecord(
  *
  * Only an answer of the expected shape can be a miss: a `searchRetrieveResponse` with a record
  * count, every record a MARC record. Anything else — a maintenance page served as XML, records
- * packed as escaped text, a per-record diagnostic — is a failure, never "no records" (R13).
+ * packed as escaped text, a per-record diagnostic — is a failure, never "no records".
  */
 object SruMarcXml {
 

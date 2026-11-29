@@ -10,7 +10,7 @@ import java.util.*
 
 /**
  * Grows the catalog from a resolved candidate and returns the catalog row that now stands for
- * it. A record already stored is returned exactly as stored, never refreshed (9.9 Q16): a merge
+ * it. A record already stored is returned exactly as stored, never refreshed: a merge
  * one provider's outage left short must not erase what an earlier one stored.
  *
  * Returns `null`, writing nothing, when the licence forbids it, when the record exists as a row

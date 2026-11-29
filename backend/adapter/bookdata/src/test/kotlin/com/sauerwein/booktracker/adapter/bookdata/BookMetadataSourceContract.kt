@@ -32,7 +32,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * The port contract every provider must keep, checked against its own recorded fixtures (9.9 R7).
+ * The port contract every provider must keep, checked against its own recorded fixtures.
  * Adding a provider is a checklist: subclass this, describe the provider and its fixtures, and
  * every rule below runs against it. A capability the descriptor denies is not asked for.
  *
@@ -77,7 +77,7 @@ abstract class BookMetadataSourceContract {
         assertEquals(descriptor.id, candidate.source, where)
         assertEquals(descriptor.persistableInPublicCatalog, candidate.persistableInPublicCatalog, where)
         assertTrue(candidate.title.isNotBlank(), where)
-        // A book may have no author (9.10 Q9); an author that is named has a name
+        // A book may have no author; an author that is named has a name
         assertTrue(candidate.authors.all { it.name.isNotBlank() }, where)
         candidate.authors.forEach { author -> author.ref?.let { assertEquals(descriptor.id, it.source, "$where, author ${author.name}") } }
         candidate.pageCount?.let { assertTrue(it > 0, "$where: page count $it") }
@@ -154,7 +154,7 @@ abstract class BookMetadataSourceContract {
     /**
      * The answer carries a valid ISBN — not necessarily the asked one: a record may list several
      * (an Open Library edition, hardcover and paperback). The composite sets the asked one, and a
-     * stored row keeps the ISBN it has (9.9 review F1).
+     * stored row keeps the ISBN it has.
      */
     @Test
     fun `an ISBN lookup answers with an ISBN and keeps the contract`() {

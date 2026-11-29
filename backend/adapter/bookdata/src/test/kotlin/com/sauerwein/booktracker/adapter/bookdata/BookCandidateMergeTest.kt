@@ -64,7 +64,7 @@ class BookCandidateMergeTest {
 
     private val merge = BookCandidateMerge(shipped)
 
-    /** A1: the German scan — the authority's text and identity, the community's cover. */
+    /** The German scan — the authority's text and identity, the community's cover. */
     @Test
     fun `takes each field from the first provider in the language's order that has it`() {
         val authority = candidate(AUTHORITY, title = "Eragon – Das Vermächtnis der Drachenreiter", publisher = "cbj", pageCount = 733, language = GERMAN)
@@ -82,7 +82,7 @@ class BookCandidateMergeTest {
         assertEquals(SourceRecordId("authority-1"), merged.sourceId)
     }
 
-    /** A2: reordering the configuration changes whose title — and so whose identity — wins. */
+    /** Reordering the configuration changes whose title — and so whose identity — wins. */
     @Test
     fun `reordering the language's list changes whose title and identity win`() {
         val swapped = BookCandidateMerge(
@@ -125,7 +125,7 @@ class BookCandidateMergeTest {
         assertEquals("Eragon (authority)", merged.title)
     }
 
-    /** I1: two author lists are never combined — the same person spelled twice would appear twice. */
+    /** Two author lists are never combined — the same person spelled twice would appear twice. */
     @Test
     fun `takes the first author list whole`() {
         val merged = merge.merge(
@@ -139,7 +139,7 @@ class BookCandidateMergeTest {
         assertEquals(listOf("Paolini, Christopher"), merged.authors.map { it.name })
     }
 
-    /** 9.10 Q9: some books have no author (the Duden); the merge does not invent one. */
+    /** Some books have no author (the Duden); the merge does not invent one. */
     @Test
     fun `a book nobody names an author for has none`() {
         val merged = merge.merge(listOf(candidate(AUTHORITY, authors = emptyList()), candidate(COMMUNITY, authors = emptyList())), ISBN)
@@ -158,7 +158,7 @@ class BookCandidateMergeTest {
     }
 
     /**
-     * R16, A14: the Nibelungenlied. The authority rightly names nobody; the community's work credits
+     * The Nibelungenlied. The authority rightly names nobody; the community's work credits
      * two translators. A record of the edition itself beats the work, even without an author.
      */
     @Test
@@ -177,7 +177,6 @@ class BookCandidateMergeTest {
         assertEquals("https://c/1.jpg", merged.coverUrl)
     }
 
-    /** A15 */
     @Test
     fun `work authors lose to another provider's authors even when ranked first`() {
         val merged = merge.merge(
@@ -191,7 +190,7 @@ class BookCandidateMergeTest {
         assertEquals(listOf("Christopher Paolini"), merged.authors.map { it.name })
     }
 
-    /** A1: *Pride and Prejudice* — only the community knows it, and only through the work. */
+    /** *Pride and Prejudice* — only the community knows it, and only through the work. */
     @Test
     fun `work authors count when no other provider has the edition`() {
         val merged = merge.merge(listOf(candidate(COMMUNITY, authors = listOf("Jane Austen"), authorsFromWork = true)), ISBN)
@@ -232,7 +231,7 @@ class BookCandidateMergeTest {
         assertEquals("Eragon (alpha)", merged.title)
     }
 
-    /** I12, A9: data that may not be stored never rides into a record that may. */
+    /** Data that may not be stored never rides into a record that may. */
     @Test
     fun `is not storable when any contribution may not be stored`() {
         val finder = candidate(FINDER, coverUrl = null, pageCount = 500, persistable = false)

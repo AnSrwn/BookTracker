@@ -30,7 +30,7 @@ class StoreCatalogEntryUseCaseTest {
     }
 
     /**
-     * 9.9 Q16: a stored row is never refreshed by a lookup. A merge that one provider's outage left
+     * A stored row is never refreshed by a lookup. A merge that one provider's outage left
      * short — or one from another ISBN of the same record — must not erase what the row has.
      */
     @Test

@@ -14,7 +14,7 @@ class LanguageTest {
         assertEquals("en", Language.of("EN").value)
     }
 
-    /** A full BCP 47 tag, as a phone's locale sends it, keeps only its language (9.9 Q9). */
+    /** A full BCP 47 tag, as a phone's locale sends it, keeps only its language. */
     @Test
     fun `drops region and script from a full tag`() {
         assertEquals("de", Language.of("de-AT").value)
@@ -34,14 +34,14 @@ class LanguageTest {
         assertEquals("sk", Language.of("slo").value)
     }
 
-    /** 9.9 Q15: any well-formed three-letter code passes; there is no list of them to check against. */
+    /** Any well-formed three-letter code passes; there is no list of them to check against. */
     @Test
     fun `keeps a three-letter code that has no two-letter one`() {
         assertEquals("haw", Language.of("haw").value)
         assertEquals("foo", Language.of("foo").value)
     }
 
-    /** 9.9 review F5: only the language is kept, but the whole tag must be one. */
+    /** Only the language is kept, but the whole tag must be one. */
     @Test
     fun `accepts a well-formed tag with region, script or variant`() {
         assertEquals("de", Language.of("de-CH-1996").value)

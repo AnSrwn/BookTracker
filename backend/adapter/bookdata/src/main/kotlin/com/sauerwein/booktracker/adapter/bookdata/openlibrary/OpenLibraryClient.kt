@@ -75,10 +75,10 @@ class OpenLibraryClient(private val restClient: RestClient) : BookMetadataSource
 
     /**
      * The edition's own authors; if it yields no name — it lists none, or none resolves — the
-     * authors of its work (9.10 R9). Many editions name their author only on the work (*Pride and
+     * authors of its work. Many editions name their author only on the work (*Pride and
      * Prejudice* `9780141439518`). Work authors are flagged, since the merge ranks them last: a
-     * work may credit translators of an anonymous text as authors (R16). With no name from either,
-     * the book has no author (Q9).
+     * work may credit translators of an anonymous text as authors. With no name from either,
+     * the book has no author.
      */
     private fun toCandidate(edition: OpenLibraryEdition): BookCandidate? {
         // The mapper drops a record without a title; no author or work request is spent on it
