@@ -1,19 +1,10 @@
 package com.sauerwein.booktracker.ui.feature.addbook.search
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import com.sauerwein.booktracker.ui.common.ScreenDestination
 import com.sauerwein.booktracker.ui.common.ScreenHost
+import com.sauerwein.booktracker.ui.common.SnackbarController
 import com.sauerwein.booktracker.ui.feature.addbook.resources.Res
 import com.sauerwein.booktracker.ui.feature.addbook.resources.add_book_search_pending
 import com.sauerwein.booktracker.ui.navigation.AddBookKey
@@ -21,13 +12,14 @@ import com.sauerwein.booktracker.ui.navigation.ManualBookKey
 import com.sauerwein.booktracker.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
 /**
  * Orchestrates [AddBookScreen] for [AddBookKey]: gets [AddBookViewModel] from Koin, passes every
- * event to it, and turns its effects into a snackbar or navigation (D53). Koin collects it as a
- * [ScreenDestination] (D48).
+ * event to it, and turns its effects into navigation or a message for the global
+ * [SnackbarController] (D53, D55). Koin collects it as a [ScreenDestination] (D48).
  */
 @Singleton
 internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::class) {
@@ -36,15 +28,14 @@ internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::cl
         key: AddBookKey,
         navigator: Navigator,
     ) {
-        val viewModel = koinViewModel<AddBookViewModel>()
-        val snackbarHostState = remember { SnackbarHostState() }
+        val snackbar = koinInject<SnackbarController>()
         val scope = rememberCoroutineScope()
         ScreenHost(
-            viewModel = viewModel,
+            viewModel = koinViewModel<AddBookViewModel>(),
             onEffect = { effect ->
                 when (effect) {
                     is AddBookEffect.ShowSearchNotAvailable -> {
-                        scope.launch { snackbarHostState.showSnackbar(getString(Res.string.add_book_search_pending, effect.query)) }
+                        scope.launch { snackbar.show(getString(Res.string.add_book_search_pending, effect.query)) }
                     }
 
                     AddBookEffect.OpenManualBook -> {
@@ -52,14 +43,6 @@ internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::cl
                     }
                 }
             },
-        ) { state, onEvent ->
-            Box(Modifier.fillMaxSize()) {
-                AddBookScreen(state = state, onEvent = onEvent)
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing),
-                )
-            }
-        }
+        ) { state, onEvent -> AddBookScreen(state = state, onEvent = onEvent) }
     }
 }

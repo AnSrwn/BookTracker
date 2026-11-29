@@ -78,6 +78,7 @@ flowchart LR
 - `ScreenHost` collects the state with the lifecycle and the effects only while the screen is STARTED.
 - Every event goes to the ViewModel. Navigation and messages come back as an `Effect`, which the destination carries out.
 - Every screen has a ViewModel, also a placeholder without state.
+- Messages: effect → destination → `SnackbarController` (a queue) → `GlobalSnackbarHost` in the app shell, a Material `SnackbarHost`. The visible host removes a message after showing it, so it stays visible across screen and tab changes. On Android the host sits above the keyboard.
 
 ## Dependency injection
 
