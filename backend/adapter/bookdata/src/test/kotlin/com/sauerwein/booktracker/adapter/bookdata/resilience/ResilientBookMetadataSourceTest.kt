@@ -102,7 +102,7 @@ class ResilientBookMetadataSourceTest {
         assertEquals(1, count("isbn", "error"))
     }
 
-    /** 9.7 D4: a spent quota is reported as such, so the composite can skip the provider instead of failing. */
+    /** A spent quota is reported as such, so the composite can skip the provider instead of failing. */
     @Test
     fun `reports a spent quota as its own outcome without opening the circuit`() {
         val delegate = FailingSource(QuotaExhaustedException("quota spent"))

@@ -70,7 +70,7 @@ class GoogleBooksClientTest {
         assertTrue(request.uri.rawPath.endsWith("/books/v1/volumes"))
     }
 
-    /** E3: a 503 is common at Google and worth one retry (D12). */
+    /** A 503 is common at Google and worth one retry. */
     @Test
     fun `retries a 503 once and answers when Google does`() {
         val http = FakeHttp(UNAVAILABLE, searchFixture())
@@ -79,7 +79,7 @@ class GoogleBooksClientTest {
         assertEquals(2, http.requests.size)
     }
 
-    /** D12: every retry delays Open Library until 9.9 asks the providers in parallel. */
+    /** Only one retry: every retry delays the search's answer. */
     @Test
     fun `gives up after two 503s`() {
         val http = FakeHttp(UNAVAILABLE, UNAVAILABLE, searchFixture())
@@ -109,7 +109,7 @@ class GoogleBooksClientTest {
         assertEquals(1, http.requests.size)
     }
 
-    /** E2, E4: a spent quota is never retried, and nothing is sent until it resets. */
+    /** A spent quota is never retried, and nothing is sent until it resets. */
     @Test
     fun `never retries a 429 and stops asking until the quota resets`() {
         val http = FakeHttp(DAILY_429)
@@ -150,7 +150,7 @@ class GoogleBooksClientTest {
         assertEquals(emptyList(), client(FakeHttp(Canned(200, "{}"))).search("zzzz"))
     }
 
-    /** D7: the descriptor keeps the scan path away from Google; calling it anyway is a bug. */
+    /** The descriptor keeps the scan path away from Google; calling it anyway is a bug. */
     @Test
     fun `does no ISBN lookup and never fetches a record to store`() {
         val client = client(FakeHttp())

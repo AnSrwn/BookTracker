@@ -16,13 +16,13 @@ import java.util.concurrent.Future
  *
  * Every provider that can serve a query is asked, in parallel on virtual threads, so a slow one
  * never holds up a fast one (docs/book-data.md). What they return about one edition — one ISBN —
- * is merged field by field ([BookCandidateMerge]): a scan stores the merged record (9.9 Q1), and
- * a search shows one hit per ISBN. Hits without an ISBN are never merged (9.9 Q5).
+ * is merged field by field ([BookCandidateMerge]): a scan stores the merged record, and
+ * a search shows one hit per ISBN. Hits without an ISBN are never merged.
  *
  * A provider that fails is skipped and the others still answer. A miss is only a miss if
  * someone actually looked: when nothing was found, the result is an outage if any asked
- * provider failed (9.7 D4, D5), or if no provider answered at all — every one skipped for a
- * spent quota (D11). A spent quota alone does not turn a miss into an outage while another
+ * provider failed, or if no provider answered at all — every one skipped for a
+ * spent quota. A spent quota alone does not turn a miss into an outage while another
  * provider answered cleanly: otherwise every miss would be a 503 until the quota resets.
  */
 class CompositeBookMetadataSource(
@@ -70,7 +70,7 @@ class CompositeBookMetadataSource(
      * Every provider that can look up ISBNs is asked; what they know is merged into one record.
      *
      * An interrupted request answers with an outage, never with what arrived so far: the merge is
-     * stored for good, so a partial one would leave the row short (9.9 review F4) — and on a
+     * stored for good, so a partial one would leave the row short — and on a
      * virtual request thread the store itself would fail on the interrupt.
      */
     override fun findByIsbn(isbn: Isbn): BookCandidate? {
@@ -108,7 +108,7 @@ class CompositeBookMetadataSource(
      * provider that has not answered yet counts as failed, so a search still returns the hits found
      * so far and otherwise the request is a 503 rather than a miss. The providers still running are
      * left to finish, not interrupted — an interrupted HTTP call would count against a healthy
-     * source's circuit breaker (a deliberate deviation from the plan's `shutdownNow()`, 9.9 I16).
+     * source's circuit breaker (a deliberate deviation from the plan's `shutdownNow()`).
      */
     private fun <T> fanOut(providers: List<BookMetadataSource>, call: (BookMetadataSource) -> T): List<Answer<T>> {
         if (providers.isEmpty()) return emptyList()
@@ -170,8 +170,8 @@ class CompositeBookMetadataSource(
         private val skipped = answers.filterIsInstance<Answer.Skipped>().map { it.error }
 
         /**
-         * Called when nothing was found. A failure means the book may exist (D4, D5); no clean
-         * answer at all means nobody looked (D11). With no provider asked, a miss stays a miss:
+         * Called when nothing was found. A failure means the book may exist; no clean
+         * answer at all means nobody looked. With no provider asked, a miss stays a miss:
          * that is the catalog-only setup, warned about at startup.
          */
         fun throwIfNobodyLooked() {

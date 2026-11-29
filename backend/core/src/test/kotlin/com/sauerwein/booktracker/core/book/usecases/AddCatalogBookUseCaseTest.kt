@@ -112,9 +112,9 @@ class AddCatalogBookUseCaseTest {
         assertFailsWith<NotFoundException> { useCase()(CatalogBookRef.Stored(BookId(UUID.randomUUID()))) }
     }
 
-    // A search hit not stored yet, added by its signed hit id (D27–D29, 9.9 Q10)
+    // A search hit not stored yet, added by its signed hit id
 
-    /** 9.9 Q10: a hit is resolved like a scan of its ISBN, so the row is the same however it was added. */
+    /** A hit is resolved like a scan of its ISBN, so the row is the same however it was added. */
     @Test
     fun `resolves a search hit by its ISBN first and stores what a scan would store`() {
         val merged = testCandidate(title = "Eragon", isbn = ISBN, source = SourceId.of("dnb"), sourceId = SourceRecordId("1055026991"))
@@ -131,7 +131,7 @@ class AddCatalogBookUseCaseTest {
         assertEquals("Eragon", bookRepository.stored().single().title)
     }
 
-    /** D29: when the ISBN resolves to nothing, the row comes from the hit's full record, never from the thin hit. */
+    /** When the ISBN resolves to nothing, the row comes from the hit's full record, never from the thin hit. */
     @Test
     fun `falls back to the full record of a search hit when its ISBN resolves to nothing`() {
         val full = testCandidate(title = "Eragon", isbn = ISBN).copy(publisher = "Knopf", pageCount = 503)
@@ -208,7 +208,7 @@ class AddCatalogBookUseCaseTest {
         assertTrue(bookRepository.stored().isEmpty())
     }
 
-    /** D22: a row without an ISBN could never be matched to a later scan. */
+    /** A row without an ISBN could never be matched to a later scan. */
     @Test
     fun `a record without an ISBN is not found and not stored`() {
         val source = FakeBookMetadataSource(recordResult = testCandidate(isbn = null))
@@ -217,7 +217,7 @@ class AddCatalogBookUseCaseTest {
         assertTrue(bookRepository.stored().isEmpty())
     }
 
-    /** The source routes by the ref's source (9.7): a record of a source that is not there is unknown. */
+    /** The source routes by the ref's source: a record of a source that is not there is unknown. */
     @Test
     fun `a hit naming another source is not found`() {
         val source = FakeBookMetadataSource(recordResult = testCandidate(isbn = ISBN))
@@ -238,7 +238,7 @@ class AddCatalogBookUseCaseTest {
     }
 
     /**
-     * 9.9 Q13: one provider down while resolving the ISBN — the hit's own record is still worth a
+     * One provider down while resolving the ISBN — the hit's own record is still worth a
      * try. It comes from the source the hit came from; a scan during the outage would store no more.
      */
     @Test
@@ -275,7 +275,7 @@ class AddCatalogBookUseCaseTest {
         assertTrue(source.lookedUpRecordIds.isEmpty())
     }
 
-    /** Review F15: on an interrupted request every further I/O would fail and count against a healthy source. */
+    /** On an interrupted request every further I/O would fail and count against a healthy source. */
     @Test
     fun `no fallback when the request was interrupted`() {
         val interrupting = object : BookMetadataSource by FakeBookMetadataSource() {
@@ -305,7 +305,7 @@ class AddCatalogBookUseCaseTest {
         assertEquals(1, bookRepository.stored().size)
     }
 
-    // A hit whose data may not be stored, added by its ISBN alone (9.7 D1, D6)
+    // A hit whose data may not be stored, added by its ISBN alone
 
     private val byIsbn = CatalogBookRef.ByIsbn(ISBN)
 
@@ -320,7 +320,7 @@ class AddCatalogBookUseCaseTest {
         assertEquals(listOf(userA to catalogBook.id), bookRepository.links())
     }
 
-    /** E7: what enters the catalog is the CC0 record for the ISBN, never the hit the user saw. */
+    /** What enters the catalog is the CC0 record for the ISBN, never the hit the user saw. */
     @Test
     fun `resolves the ISBN like a scan, stores the CC0 record and links it`() {
         val record = testCandidate(title = "Eragon", isbn = ISBN).copy(publisher = "Knopf", pageCount = 503)
@@ -337,7 +337,7 @@ class AddCatalogBookUseCaseTest {
         assertEquals(listOf(userA to stored.id), bookRepository.links())
     }
 
-    /** E7b: no CC0 source knows the ISBN. The app then opens an empty form (D9). */
+    /** No CC0 source knows the ISBN. The app then opens an empty form. */
     @Test
     fun `an ISBN no source knows is not found and stores nothing`() {
         val source = FakeBookMetadataSource(isbnResult = null)
@@ -347,7 +347,7 @@ class AddCatalogBookUseCaseTest {
         assertTrue(bookRepository.links().isEmpty())
     }
 
-    /** E7d / D6: a record that may not be stored is never stored, whatever path asks. */
+    /** A record that may not be stored is never stored, whatever path asks. */
     @Test
     fun `an answer the licence keeps out of the catalog is not found and not stored`() {
         val source = FakeBookMetadataSource(isbnResult = testCandidate(isbn = ISBN, persistableInPublicCatalog = false))

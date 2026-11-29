@@ -5,10 +5,10 @@ import com.sauerwein.booktracker.core.book.models.*
 
 /**
  * Hardcoded source for tests that need a well-behaved provider without a network
- * client. It proved the wiring in 9.2 and is no longer a bean.
+ * client. It is not a bean.
  *
  * Its data is the real DNB record for that ISBN (fixture `dnb-sru-isbn.xml`),
- * so the shape matches what 9.8 will produce.
+ * so its shape matches what the DNB client produces.
  */
 class StubBookMetadataSource : BookMetadataSource {
 

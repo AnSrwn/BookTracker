@@ -22,7 +22,7 @@ data class BookCandidate(
     /**
      * The authors were taken from a broader record than this edition — Open Library's work, when
      * the edition names none. Such a list can credit translators of an anonymous work, so a merge
-     * ranks it below every other provider's record (9.10 R16). Never stored, never exposed.
+     * ranks it below every other provider's record. Never stored, never exposed.
      */
     val authorsFromWork: Boolean = false,
     val bookId: BookId? = null,

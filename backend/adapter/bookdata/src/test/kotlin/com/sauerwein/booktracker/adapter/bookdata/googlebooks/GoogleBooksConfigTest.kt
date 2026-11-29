@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** E9 / D3: enabled without a key must stop the start, naming what to set. */
+/** Enabled without a key must stop the start, naming what to set. */
 class GoogleBooksConfigTest {
 
     private val provider = ProviderProperties(enabled = true, baseUrl = "https://www.googleapis.com")

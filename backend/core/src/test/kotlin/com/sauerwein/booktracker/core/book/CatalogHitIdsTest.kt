@@ -46,7 +46,7 @@ class CatalogHitIdsTest {
         assertEquals(withColon, hitIds.decode(hitIds.encode(withColon)))
     }
 
-    /** 9.9 I13: the record kind is gone. Even correctly signed, such an id is not read. */
+    /** The record kind is gone. Even correctly signed, such an id is not read. */
     @Test
     fun `rejects the former record kind even when signed`() {
         assertNull(hitIds.decode(signed("r:open_library:OL22650690M")))
@@ -58,7 +58,7 @@ class CatalogHitIdsTest {
         assertNull(hitIds.decode(signed("i:9783570402931:open_library")))
     }
 
-    /** D28: the app must not learn the provider from the id, not even at a glance. */
+    /** The app must not learn the provider from the id, not even at a glance. */
     @Test
     fun `is opaque and safe in a URL path`() {
         val id = hitIds.encode(record)
@@ -128,7 +128,7 @@ class CatalogHitIdsTest {
         assertFalse("open_library" in id)
     }
 
-    /** Ids of the 9.6 format are no longer valid; nothing was deployed with them. */
+    /** Ids of the old format are no longer valid; nothing was deployed with them. */
     @Test
     fun `rejects an id of the old format`() {
         val (_, payload, tag) = hitIds.encode(record).split('.')

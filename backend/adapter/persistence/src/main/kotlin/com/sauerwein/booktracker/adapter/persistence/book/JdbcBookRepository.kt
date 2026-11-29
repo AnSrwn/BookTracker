@@ -29,7 +29,7 @@ private const val INSERT_LINK = """
 
 /**
  * Inserts a catalog row, or does nothing if the record is already stored: a stored row is never
- * refreshed by a lookup (9.9 Q16), so a merge that one provider's outage left short cannot erase
+ * refreshed by a lookup, so a merge that one provider's outage left short cannot erase
  * what an earlier, fuller merge stored. The `ON CONFLICT` on `(source, source_id)` keeps two
  * concurrent lookups of one record to one row; the ISBN index still rejects a second record with
  * the same ISBN.

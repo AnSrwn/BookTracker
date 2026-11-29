@@ -9,8 +9,8 @@ import com.sauerwein.booktracker.core.book.models.addRef
 
 /**
  * A stored book keeps its UUID. A hit that may be added but is not stored yet gets a signed
- * hit id (D28) for its ISBN, with its own source record as the fallback where it may enter the
- * catalog by itself (9.9 Q10) — so the app sends one kind of id for all of them and never learns
+ * hit id for its ISBN, with its own source record as the fallback where it may enter the
+ * catalog by itself — so the app sends one kind of id for all of them and never learns
  * the source.
  */
 fun BookCandidate.toResponse(hitIds: CatalogHitIds): BookCandidateResponse {

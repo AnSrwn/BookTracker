@@ -16,7 +16,7 @@ class OpenLibraryMapper(private val descriptor: SourceDescriptor) {
 
     /**
      * [authors] as the client resolved them — from the edition, or from its work when the edition
-     * yields none ([authorsFromWork]). May be empty: a book may have no author (9.10 Q9).
+     * yields none ([authorsFromWork]). May be empty: a book may have no author.
      */
     fun toCandidate(edition: OpenLibraryEdition, authors: List<Author>, authorsFromWork: Boolean = false): BookCandidate? {
         val title = edition.title?.takeIf { it.isNotBlank() } ?: return null
@@ -49,7 +49,7 @@ class OpenLibraryMapper(private val descriptor: SourceDescriptor) {
      * A search hit, made edition-level by the matching edition Open Library returns with it:
      * `sourceId`, ISBN and title all come from that one edition, so a stored row never pairs
      * one edition's key with another's ISBN, and year, cover and publisher come from it too.
-     * Search hits are never stored as they are (D27): adding one fetches the full edition. Without
+     * Search hits are never stored as they are: adding one fetches the full edition. Without
      * an edition the hit has no `sourceId` and cannot be added. The edition may be another language's (the
      * *Brisingr* work matched a Russian *Eragon* edition); its own title keeps the row consistent.
      */
@@ -61,7 +61,7 @@ class OpenLibraryMapper(private val descriptor: SourceDescriptor) {
         val keys = doc.authorKey?.takeIf { it.size == names.size }
         val authors =
             names.mapIndexed { index, name -> Author(name, keys?.get(index)?.let(::authorIdOrNull)?.let(::authorRef)) }
-        // Search authors are the work's by nature; no fallback and no rank-last flag here (9.10 I6)
+        // Search authors are the work's by nature; no fallback and no rank-last flag here
         val cleanAuthors = cleanAuthors(authors)
         val sourceId = edition?.key?.let(::editionIdOrNull)
 
@@ -106,7 +106,7 @@ internal fun authorIdOrNull(key: String): SourceRecordId? =
     key.removePrefix(AUTHOR_KEY_PREFIX).takeIf { AUTHOR_ID.matches(it) }?.let(::SourceRecordId)
 
 /**
- * Stored, and put into a path when the edition names no author (9.10 R9) — third-party data, so only
+ * Stored, and put into a path when the edition names no author — third-party data, so only
  * a well-formed key is kept.
  */
 internal fun workIdOrNull(key: String): SourceRecordId? =

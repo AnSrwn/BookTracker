@@ -26,7 +26,7 @@ class OpenLibraryMapperTest {
         covers = listOf(15244834),
     )
 
-    /** 9.9 Q3: MARC codes as Open Library keys them, normalised to the language subtag. */
+    /** MARC codes as Open Library keys them, normalised to the language subtag. */
     @Test
     fun `reads an edition's language from its first readable language key`() {
         val english = edition.copy(languages = listOf(OpenLibraryKeyRef("/languages/xyz1"), OpenLibraryKeyRef("/languages/eng")))
@@ -77,7 +77,7 @@ class OpenLibraryMapperTest {
         assertNull(mapper.toCandidate(OpenLibrarySearchDoc(title = null, authorName = listOf("Paolini"))))
     }
 
-    /** 9.10 Q9: a book may have no author. */
+    /** A book may have no author. */
     @Test
     fun `keeps records without an author, with none`() {
         assertEquals(emptyList(), mapper.toCandidate(edition, authors = emptyList())?.authors)
@@ -233,7 +233,7 @@ class OpenLibraryMapperTest {
         assertEquals("Knopf", candidate?.publisher)
     }
 
-    /** 9.9 Q3: the edition's own language only — the work's list holds every translation. */
+    /** The edition's own language only — the work's list holds every translation. */
     @Test
     fun `takes a search hit's language from its matching edition`() {
         val doc = searchDoc(OpenLibrarySearchEdition(key = "/books/OL62495560M", title = "Eragon: Der Auftrag des Ältesten", language = listOf("ger")))

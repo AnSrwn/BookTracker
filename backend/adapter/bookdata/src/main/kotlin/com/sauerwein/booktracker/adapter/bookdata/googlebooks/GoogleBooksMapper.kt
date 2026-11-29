@@ -12,9 +12,9 @@ private const val ISBN_10 = "ISBN_10"
 private val YEAR = Regex("""(?<!\d)\d{4}(?!\d)""")
 
 /**
- * A Google volume as a search hit. Its data is shown and never stored (9.7 D6): the descriptor
+ * A Google volume as a search hit. Its data is shown and never stored: the descriptor
  * marks it as not persistable, so the app can only add it by its ISBN, which resolves to a
- * CC0 record. A hit without an ISBN is therefore useless and dropped by the search (D8).
+ * CC0 record. A hit without an ISBN is therefore useless and dropped by the search.
  */
 class GoogleBooksMapper(private val descriptor: SourceDescriptor) {
 

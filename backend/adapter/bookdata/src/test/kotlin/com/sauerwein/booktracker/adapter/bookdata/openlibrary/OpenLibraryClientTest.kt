@@ -22,13 +22,13 @@ private val AUSTEN = Author("Jane Austen", openLibraryRef("OL21594A"))
 private fun json(fixture: String) = Canned(200, FakeHttp.fixture(fixture))
 private val NOT_FOUND = Canned(404, """{"error": "notfound"}""")
 
-/** An edition that names no author, as Open Library returns *Pride and Prejudice* (9.10 finding). */
+/** An edition that names no author, as Open Library returns *Pride and Prejudice*. */
 private val editionWithoutAuthors = json("openlibrary-isbn-no-authors.json")
 private val work = json("openlibrary-work.json")
 private val austen = json("openlibrary-author-austen.json")
 
 /**
- * The client's request chain: an edition's own authors, else its work's (9.10 R9). Each test also
+ * The client's request chain: an edition's own authors, else its work's. Each test also
  * checks which requests were sent — under 1 req/s every request is scan latency.
  */
 class OpenLibraryClientTest {
@@ -52,7 +52,7 @@ class OpenLibraryClientTest {
         assertEquals(listOf("/isbn/9780141439518.json", "/works/OL66554W.json", "/authors/OL21594A.json"), http.paths())
     }
 
-    /** Adding a search hit fetches the edition by its key: the same fallback applies (R2). */
+    /** Adding a search hit fetches the edition by its key: the same fallback applies. */
     @Test
     fun `takes the authors from the work for a record fetched by its id, too`() {
         val http = FakeHttp(editionWithoutAuthors, work, austen)
@@ -73,7 +73,7 @@ class OpenLibraryClientTest {
         assertEquals(listOf("/isbn/9780375826689.json", "/authors/OL1425963A.json"), http.paths())
     }
 
-    /** Q1b: a listed author that cannot be found is no author either. */
+    /** A listed author that cannot be found is no author either. */
     @Test
     fun `asks the work when none of the edition's authors resolves`() {
         val edition = """{"key": "/books/OL37076991M", "title": "Pride and Prejudice",
@@ -89,7 +89,7 @@ class OpenLibraryClientTest {
         )
     }
 
-    /** Review R1-1: an author record whose name is blank names nobody. */
+    /** An author record whose name is blank names nobody. */
     @Test
     fun `asks the work when the edition's author has a blank name`() {
         val edition = """{"key": "/books/OL37076991M", "title": "Pride and Prejudice",
@@ -102,7 +102,7 @@ class OpenLibraryClientTest {
         assertEquals(4, http.requests.size)
     }
 
-    /** Review R1-10: the mapper drops it anyway, so nothing more is asked. */
+    /** The mapper drops it anyway, so nothing more is asked. */
     @Test
     fun `spends no author or work request on an edition without a title`() {
         val http = FakeHttp(Canned(200, """{"key": "/books/OL1M", "title": " ", "works": [{"key": "/works/OL66554W"}]}"""))
@@ -123,7 +123,7 @@ class OpenLibraryClientTest {
         assertEquals(4, http.requests.size)
     }
 
-    /** Q9: a book may have no author; the record still counts, with its cover and work key. */
+    /** A book may have no author; the record still counts, with its cover and work key. */
     @Test
     fun `a work without authors leaves the book without one`() {
         val http = FakeHttp(editionWithoutAuthors, Canned(200, """{"key": "/works/OL66554W", "title": "x"}"""))
@@ -170,7 +170,7 @@ class OpenLibraryClientTest {
         assertFailsWith<OpenLibraryException> { client(http).findByIsbn(PRIDE) }
     }
 
-    /** R4: keys are third-party data; a malformed one never goes into a path. */
+    /** Keys are third-party data; a malformed one never goes into a path. */
     @Test
     fun `never requests a malformed work or author key`() {
         val badWork = """{"key": "/books/OL37076991M", "title": "Pride and Prejudice", "works": [{"key": "/works/../admin"}]}"""
