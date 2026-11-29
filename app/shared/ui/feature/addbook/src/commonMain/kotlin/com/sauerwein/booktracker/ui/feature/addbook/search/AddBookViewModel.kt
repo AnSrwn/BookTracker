@@ -3,7 +3,7 @@ package com.sauerwein.booktracker.ui.feature.addbook.search
 import com.sauerwein.booktracker.ui.common.ScreenViewModel
 import org.koin.core.annotation.KoinViewModel
 
-/** Holds the add-book state and checks a search before it sends an effect. Knows nothing about the screen. */
+/** Receives every event of [AddBookScreen] (D53): holds the query, checks a search, and sends messages and navigation as effects. */
 @KoinViewModel
 class AddBookViewModel : ScreenViewModel<AddBookState, AddBookEvent, AddBookEffect>(AddBookState()) {
     override fun onEvent(event: AddBookEvent) {
@@ -17,9 +17,8 @@ class AddBookViewModel : ScreenViewModel<AddBookState, AddBookEvent, AddBookEffe
                 if (state.canSearch) sendEffect(AddBookEffect.ShowSearchNotAvailable(state.query.trim()))
             }
 
-            // Navigation without logic: AddBookDestination handles it and never forwards it here (D35)
             AddBookEvent.AddManuallyClicked -> {
-                Unit
+                sendEffect(AddBookEffect.OpenManualBook)
             }
         }
     }

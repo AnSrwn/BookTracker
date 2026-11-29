@@ -25,9 +25,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
 /**
- * Orchestrates [AddBookScreen] for [AddBookKey]: gets [AddBookViewModel] from Koin, routes the
- * screen's events (navigation without logic directly, the rest to the ViewModel, D35), and turns
- * effects into a snackbar. Koin collects it as a [ScreenDestination] (D48).
+ * Orchestrates [AddBookScreen] for [AddBookKey]: gets [AddBookViewModel] from Koin, passes every
+ * event to it, and turns its effects into a snackbar or navigation (D53). Koin collects it as a
+ * [ScreenDestination] (D48).
  */
 @Singleton
 internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::class) {
@@ -46,19 +46,15 @@ internal class AddBookDestination : ScreenDestination<AddBookKey>(AddBookKey::cl
                     is AddBookEffect.ShowSearchNotAvailable -> {
                         scope.launch { snackbarHostState.showSnackbar(getString(Res.string.add_book_search_pending, effect.query)) }
                     }
+
+                    AddBookEffect.OpenManualBook -> {
+                        navigator.navigate(ManualBookKey)
+                    }
                 }
             },
         ) { state, onEvent ->
             Box(Modifier.fillMaxSize()) {
-                AddBookScreen(
-                    state = state,
-                    onEvent = { event ->
-                        when (event) {
-                            AddBookEvent.AddManuallyClicked -> navigator.navigate(ManualBookKey)
-                            else -> onEvent(event)
-                        }
-                    },
-                )
+                AddBookScreen(state = state, onEvent = onEvent)
                 SnackbarHost(
                     hostState = snackbarHostState,
                     modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing),
