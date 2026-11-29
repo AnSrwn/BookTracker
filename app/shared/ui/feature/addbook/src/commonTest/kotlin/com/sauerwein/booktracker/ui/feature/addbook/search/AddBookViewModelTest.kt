@@ -46,6 +46,16 @@ class AddBookViewModelTest {
             assertEquals(emptyList(), effects)
         }
 
+    @Test
+    fun addManuallyBecomesANavigationEffect() =
+        runTest {
+            val effects = collectEffects()
+
+            viewModel.onEvent(AddBookEvent.AddManuallyClicked)
+
+            assertEquals(listOf<AddBookEffect>(AddBookEffect.OpenManualBook), effects)
+        }
+
     private fun TestScope.collectEffects(): List<AddBookEffect> {
         val effects = mutableListOf<AddBookEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }

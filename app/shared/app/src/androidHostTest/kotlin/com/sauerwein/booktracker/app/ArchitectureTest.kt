@@ -86,14 +86,39 @@ class ArchitectureTest {
         }
     }
 
-    /** A destination without `@Singleton` is never collected and crashes on navigation (D48, D49). */
+    /**
+     * Koin collects a destination only as a `@Singleton` class whose direct parent is
+     * `ScreenDestination` (auto-bind covers direct parents only). An `object`, a missing
+     * `@Singleton` or an in-between base class compiles but crashes on navigation (D48, review F28).
+     */
     @Test
-    fun everyDestinationIsASingletonInAScreenPackage() {
-        Konsist
-            .scopeFromProduction()
+    fun everyDestinationIsACollectableSingletonInAScreenPackage() {
+        val scope = Konsist.scopeFromProduction()
+        scope
+            .objects()
+            .filter { candidate -> candidate.parents(indirectParents = true).any { it.name.substringBefore('<') == "ScreenDestination" } }
+            .assertTrue { false }
+        scope
             .classes()
-            .filter { it.extends("ScreenDestination") }
-            .assertTrue { it.hasAnnotation("Singleton") && it.isInScreenPackage() }
+            .filter { it.extends("ScreenDestination", indirect = true) }
+            .assertTrue { it.extends("ScreenDestination") && it.hasAnnotation("Singleton") && it.isInScreenPackage() }
+    }
+
+    /**
+     * Every screen has a contract, a screen, a ViewModel and a destination (D52, D54), and the
+     * destination always gets its ViewModel, because all events go through it (D53).
+     */
+    @Test
+    fun everyScreenHasContractScreenViewModelAndDestination() {
+        val screenFiles = files.filter { it.isInScreenPackage() }
+        screenFiles
+            .filter { it.name.endsWith("Destination") }
+            .assertTrue { destination ->
+                val screen = destination.name.removeSuffix("Destination")
+                val siblings = screenFiles.filter { it.packageName() == destination.packageName() }.map { it.name }
+                listOf("Contract", "Screen", "ViewModel").all { "$screen$it" in siblings } &&
+                    destination.imports.any { it.name == "org.koin.compose.viewmodel.koinViewModel" }
+            }
     }
 
     /** ViewModels are found by Koin through `@KoinViewModel` and sit next to their screen (D49). */
@@ -107,7 +132,7 @@ class ArchitectureTest {
     }
 
     /**
-     * Screens are stateless: they get state, events and callbacks, never a ViewModel or Koin.
+     * Screens are stateless: they get state and events, never a ViewModel, Koin or callbacks.
      * Only the destination gets the ViewModel with `koinViewModel()` (D49).
      */
     @Test
@@ -159,6 +184,21 @@ class ArchitectureTest {
             .assertTrue { file -> file.topLevelTypeNames() == listOf(file.name) }
     }
 
+    /**
+     * A destination passes every event on unchanged and never handles one itself (D53). If it
+     * handled an event, the ViewModel would need a no-op branch for it, and a new navigation event
+     * could get lost again (review F27, F31). So a destination never names its own event type.
+     */
+    @Test
+    fun destinationsNeverHandleEvents() {
+        files
+            .filter { it.isInScreenPackage() && it.name.endsWith("Destination") }
+            .assertTrue { destination ->
+                val event = destination.name.removeSuffix("Destination") + "Event"
+                !Regex("""\b$event\b""").containsMatchIn(destination.text)
+            }
+    }
+
     /** Files in [layer] may import from the app's own packages only when they are in [allowed]. */
     private fun assertLayerImportsOnly(
         layer: String,
@@ -188,7 +228,10 @@ class ArchitectureTest {
 
     private fun KoClassDeclaration.hasAnnotation(simpleName: String) = annotations.any { it.name == simpleName }
 
-    private fun KoClassDeclaration.extends(simpleName: String) = parents().any { it.name.substringBefore('<') == simpleName }
+    private fun KoClassDeclaration.extends(
+        simpleName: String,
+        indirect: Boolean = false,
+    ) = parents(indirectParents = indirect).any { it.name.substringBefore('<') == simpleName }
 
     /** The package argument of `@ComponentScan("…")`, or null without one. */
     private fun KoClassDeclaration.componentScanPackage(): String? =

@@ -8,11 +8,15 @@ import com.sauerwein.booktracker.ui.navigation.Navigator
 import kotlin.reflect.KClass
 
 /**
- * One screen in the navigation graph: which [key][keyClass] shows it, and how its callbacks and
- * effects turn into navigation. Each feature defines one destination per screen and lists them
- * in its `destinations`; shared/app registers them with [registerIn].
+ * One screen in the navigation graph and its orchestrator (D51, D53): which [key][keyClass] shows
+ * it, which ViewModel serves it, and how that ViewModel's effects turn into navigation or messages.
  *
- * Get the ViewModel inside [Content] with `koinViewModel()`; Navigation 3 scopes it to the entry.
+ * Write one per screen as `@Singleton internal class XDestination : ScreenDestination<XKey>(XKey::class)`,
+ * with `ScreenDestination` as the direct parent: Koin collects every such class for shared/app,
+ * which registers them with [registerIn] (D48). There are no lists to maintain.
+ *
+ * In [Content], get the ViewModel with `koinViewModel()` (Navigation 3 scopes it to the entry) and
+ * pass every screen event to it; see [ScreenHost].
  */
 abstract class ScreenDestination<K : AppNavKey>(
     val keyClass: KClass<K>,

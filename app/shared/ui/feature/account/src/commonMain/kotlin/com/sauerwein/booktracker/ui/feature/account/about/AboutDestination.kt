@@ -2,11 +2,16 @@ package com.sauerwein.booktracker.ui.feature.account.about
 
 import androidx.compose.runtime.Composable
 import com.sauerwein.booktracker.ui.common.ScreenDestination
+import com.sauerwein.booktracker.ui.common.ScreenHost
 import com.sauerwein.booktracker.ui.navigation.AboutKey
 import com.sauerwein.booktracker.ui.navigation.Navigator
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
-/** Shows [AboutScreen] for [AboutKey] and turns its events into navigation. Collected by Koin (D48). */
+/**
+ * Orchestrates [AboutScreen] for [AboutKey]: gets [AboutViewModel] from Koin, passes every event to
+ * it and turns its effects into navigation (D53). Koin collects it as a [ScreenDestination] (D48).
+ */
 @Singleton
 internal class AboutDestination : ScreenDestination<AboutKey>(AboutKey::class) {
     @Composable
@@ -14,12 +19,13 @@ internal class AboutDestination : ScreenDestination<AboutKey>(AboutKey::class) {
         key: AboutKey,
         navigator: Navigator,
     ) {
-        AboutScreen(
-            onEvent = { event ->
-                when (event) {
-                    AboutEvent.BackClicked -> navigator.goBack()
+        ScreenHost(
+            viewModel = koinViewModel<AboutViewModel>(),
+            onEffect = { effect ->
+                when (effect) {
+                    AboutEffect.NavigateBack -> navigator.goBack()
                 }
             },
-        )
+        ) { _, onEvent -> AboutScreen(onEvent = onEvent) }
     }
 }

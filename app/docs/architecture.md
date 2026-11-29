@@ -66,19 +66,18 @@ Package names follow the module path: `shared/ui/feature/bookshelf` is `com.saue
 ```mermaid
 flowchart LR
     screen["XScreen(state, onEvent)<br/>stateless, previewable"] -- Event --> dest["XDestination<br/>orchestrator"]
-    dest -- "navigation event" --> nav["Navigator"]
-    dest -- "other events" --> vm["XViewModel"]
+    dest -- "every event" --> vm["XViewModel"]
     vm -- State --> dest
     dest -- State --> screen
     vm -- Effect --> dest
-    dest -- "navigate / message" --> nav
+    dest -- "navigate / message" --> nav["Navigator"]
 ```
 
 - Each screen has its own package with `XContract.kt` (state, events, effects), `XScreen.kt`, `XViewModel.kt` and `XDestination.kt`. Screen and ViewModel depend on the contract, not on each other. The screen gets only `state` and `onEvent` and works in a preview.
-- The `ScreenDestination` is the orchestrator: it registers the Navigation 3 key, gets the ViewModel with `koinViewModel()` (scoped to the back stack entry), handles navigation events and effects, and forwards the other events. Koin collects all destinations.
+- The `ScreenDestination` is the orchestrator: it registers the Navigation 3 key, gets the ViewModel with `koinViewModel()` (scoped to the back stack entry), passes every event to the ViewModel and turns its effects into navigation or messages. Koin collects all destinations.
 - `ScreenHost` collects the state with the lifecycle and the effects only while the screen is STARTED.
-- Navigation without logic is an event the destination handles itself. Navigation or a message after logic or async work is an `Effect`.
-- A screen without state or logic has no ViewModel.
+- Every event goes to the ViewModel. Navigation and messages come back as an `Effect`, which the destination carries out.
+- Every screen has a ViewModel, also a placeholder without state.
 
 ## Dependency injection
 

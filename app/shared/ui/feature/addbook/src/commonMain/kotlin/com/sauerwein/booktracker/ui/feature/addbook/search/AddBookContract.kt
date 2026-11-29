@@ -30,4 +30,6 @@ sealed interface AddBookEffect {
     data class ShowSearchNotAvailable(
         val query: String,
     ) : AddBookEffect
+
+    data object OpenManualBook : AddBookEffect
 }

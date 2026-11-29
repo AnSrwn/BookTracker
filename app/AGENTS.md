@@ -52,13 +52,14 @@ Each screen has its own package `ui.feature.<feature>.<screen>` with one file pe
 | `XContract.kt` | `XState` (data class), `XEvent` and `XEffect` (sealed interfaces), nothing else | nothing; screen and ViewModel both depend on it, not on each other |
 | `XScreen.kt` | only the `XScreen(state, onEvent)` composable | its contract, never a ViewModel or Koin, so it works in a preview |
 | `XViewModel.kt` | only `@KoinViewModel class XViewModel : ScreenViewModel<XState, XEvent, XEffect>` | its contract and use cases from `core` |
-| `XDestination.kt` | `@Singleton internal class XDestination : ScreenDestination<XKey>` | the orchestrator: gets the ViewModel with `koinViewModel()`, runs `ScreenHost`, routes events, turns effects into navigation or messages |
+| `XDestination.kt` | `@Singleton internal class XDestination : ScreenDestination<XKey>` (direct parent, a class, not an `object`) | the orchestrator: gets the ViewModel with `koinViewModel()`, runs `ScreenHost`, passes every event on, turns effects into navigation or messages |
 
 Rules:
 
 - `XScreen` takes only `state` and `onEvent` (and `modifier`). Callbacks, snackbar hosts or ViewModels are not parameters; the destination places a snackbar host around the screen if needed.
-- Navigation without logic is an event the destination handles itself (`XEvent.YClicked -> navigator.navigate(…)`), without the ViewModel. Navigation or a message after logic or async work is an `Effect`.
-- A screen without state or logic has no ViewModel: `XContract.kt` with only `XEvent`, `XScreen(onEvent)` and `XDestination`.
+- Every event goes to the ViewModel; the destination never handles an event itself and never names its `XEvent` type (Konsist checks it). The ViewModel answers with effects, also for plain navigation (`XEvent.YClicked -> sendEffect(XEffect.OpenY)`), and the destination turns effects into `navigator` calls or messages. The ViewModel's `when` over the events is exhaustive, so a new event cannot get lost.
+- Every screen has all four files, also a placeholder without state: then the ViewModel is `ScreenViewModel<Unit, XEvent, XEffect>(Unit)` and the screen is `XScreen(onEvent)`.
+- Every ViewModel has a unit test: event in, state or effect out.
 - Koin collects every `@Singleton` destination; there are no lists to maintain.
 - Keep `ScreenViewModel` small. No loading, error or retry handling in it; that belongs in use cases or helpers.
 - Local-first ([ADR-004](docs/adr/004-local-first.md)): ViewModels read data from database flows (`collectIntoState`), never straight from the API.

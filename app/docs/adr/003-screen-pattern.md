@@ -4,12 +4,12 @@
 - **Decision:** Unidirectional data flow, built on Jetpack ViewModel, Navigation 3 and Koin, without an extra framework:
   - `ScreenViewModel<State, Event, Effect>`: one immutable `State`, events in through `onEvent`, one-off `Effect`s out through a channel.
   - `ScreenHost`: collects the state with the lifecycle and the effects only while the screen is STARTED, then calls the stateless screen with `state` and `onEvent`.
-  - `ScreenDestination`: one per screen, the orchestrator around a Navigation 3 entry. It gets the ViewModel with `koinViewModel()`, handles navigation events and effects, and forwards the other events.
-  - Rule: navigation without logic is an event the destination handles itself, without the ViewModel. Navigation or a message after logic or async work is an effect.
-  - A screen without state or logic has no ViewModel.
+  - `ScreenDestination`: one per screen, the orchestrator around a Navigation 3 entry. It gets the ViewModel with `koinViewModel()`, passes every event to the ViewModel and turns effects into navigation or messages.
+  - Rule: every event goes to the ViewModel; navigation, also without logic, comes back as an effect (D53). Earlier the destination handled plain navigation itself; the review (F27) showed that a new navigation event then went silently to the ViewModel. Now the ViewModel's exhaustive `when` covers every event.
+  - Every screen has a ViewModel, also a placeholder without state (`ScreenViewModel<Unit, …>`, D54).
   - One package per screen with four files (D49, D52): `XContract.kt` (`XState`, `XEvent`, `XEffect`), `XScreen.kt` (only the stateless composable `XScreen(state, onEvent)`), `XViewModel.kt` (only the ViewModel), `XDestination.kt` (the orchestrator: `koinViewModel()`, `ScreenHost`, event routing, effects, D51). Screen and ViewModel depend on the contract, not on each other, so the screen works in a preview.
   - Destinations are `@Singleton` classes; Koin collects them for `shared/app` (D48).
-  - Reference: `ui/feature/addbook/search/`. `AddBookViewModel` sends `ShowSearchNotAvailable` after its check; `AddBookDestination` shows it in a snackbar and handles `AddManuallyClicked` as navigation.
+  - Reference: `ui/feature/addbook/search/`. `AddBookViewModel` sends `ShowSearchNotAvailable` after its check; `AddBookDestination` shows it in a snackbar; `AddManuallyClicked` comes back as `OpenManualBook` and the destination navigates.
 
 | | Now in Android style | This pattern ✅ | Orbit MVI | Circuit |
 |---|---|---|---|---|

@@ -2,11 +2,16 @@ package com.sauerwein.booktracker.ui.feature.bookshelf.detail
 
 import androidx.compose.runtime.Composable
 import com.sauerwein.booktracker.ui.common.ScreenDestination
+import com.sauerwein.booktracker.ui.common.ScreenHost
 import com.sauerwein.booktracker.ui.navigation.BookDetailKey
 import com.sauerwein.booktracker.ui.navigation.Navigator
+import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
 
-/** Shows [BookDetailScreen] for [BookDetailKey] and turns its events into navigation. Collected by Koin (D48). */
+/**
+ * Orchestrates [BookDetailScreen] for [BookDetailKey]: gets [BookDetailViewModel] from Koin, passes every event to
+ * it and turns its effects into navigation (D53). Koin collects it as a [ScreenDestination] (D48).
+ */
 @Singleton
 internal class BookDetailDestination : ScreenDestination<BookDetailKey>(BookDetailKey::class) {
     @Composable
@@ -14,12 +19,13 @@ internal class BookDetailDestination : ScreenDestination<BookDetailKey>(BookDeta
         key: BookDetailKey,
         navigator: Navigator,
     ) {
-        BookDetailScreen(
-            onEvent = { event ->
-                when (event) {
-                    BookDetailEvent.BackClicked -> navigator.goBack()
+        ScreenHost(
+            viewModel = koinViewModel<BookDetailViewModel>(),
+            onEffect = { effect ->
+                when (effect) {
+                    BookDetailEffect.NavigateBack -> navigator.goBack()
                 }
             },
-        )
+        ) { _, onEvent -> BookDetailScreen(onEvent = onEvent) }
     }
 }
