@@ -7,10 +7,6 @@ import com.sauerwein.booktracker.ui.feature.account.resources.about_body
 import com.sauerwein.booktracker.ui.feature.account.resources.about_title
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Placeholder until the feature is built. Gets only events out, so it works in a preview; no
- * state or logic, so no ViewModel (D50). [AboutDestination] handles the events.
- */
 @Composable
 internal fun AboutScreen(onEvent: (AboutEvent) -> Unit) {
     PlaceholderScreen(

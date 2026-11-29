@@ -8,10 +8,6 @@ import com.sauerwein.booktracker.ui.feature.bookshelf.resources.bookshelf_open_s
 import com.sauerwein.booktracker.ui.feature.bookshelf.resources.bookshelf_title
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Placeholder until the feature is built. Gets only events out, so it works in a preview; no
- * state or logic, so no ViewModel (D50). [BookshelfDestination] handles the events.
- */
 @Composable
 internal fun BookshelfScreen(onEvent: (BookshelfEvent) -> Unit) {
     PlaceholderScreen(

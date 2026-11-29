@@ -16,7 +16,7 @@ Run Gradle in `app/`.
 | Xcode project | `cd ios && xcodegen` (the `.xcodeproj` is generated, never edit or commit it) |
 | Run and screenshot | skill `run-app`, **only when the user asks** |
 
-The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`, D43); Gradle downloads it if it is missing. Do not change that file without asking.
+The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`); Gradle downloads it if it is missing. Do not change that file without asking.
 
 The turn-end hook already runs the tests and compile checks of the modules you changed. Do not run the whole build again by hand unless you need the output.
 

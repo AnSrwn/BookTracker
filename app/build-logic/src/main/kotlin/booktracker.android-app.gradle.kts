@@ -1,4 +1,4 @@
-// The Android application. AGP 9 compiles Kotlin itself, so no kotlin-android plugin.
+// AGP 9 compiles Kotlin itself, so no kotlin-android plugin
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")

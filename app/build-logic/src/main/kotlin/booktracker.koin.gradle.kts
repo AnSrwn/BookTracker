@@ -1,6 +1,4 @@
-// Dependency injection with Koin Annotations (D44). The Koin Compiler Plugin compiles the
-// annotations and checks the whole graph at build time; never KSP. Root modules live in a `.di`
-// package and are found automatically (D45, D46).
+// The Koin Compiler Plugin, not KSP: it checks the whole graph at build time (ADR-007)
 plugins {
     id("booktracker.kmp-library")
     id("io.insert-koin.compiler.plugin")

@@ -21,6 +21,17 @@ Start Claude Code and Codex in the repo root, so the hooks in `.claude/` and `.c
 - Write plainly: short sentences, common words, the answer first, no filler. Keep technical terms.
 - Docs describe the current state and the reasons. Decisions with trade-offs go into an ADR (`app/docs/adr/`, `backend/docs/adr/`).
 
+### Comments
+
+Comments are rare. Clear names and small functions come first.
+
+- A comment says **why**, never **what**: a reason, a constraint, a trap, a workaround. If the code shows it, write no comment.
+- KDoc only where a caller needs more than the signature, e.g. shared base classes. One or two sentences.
+- No IDs of decisions, reviews, tickets or chats. They are not in Git. Write the reason itself, or point to an ADR.
+- No rules or how-tos in code. They belong in `AGENTS.md`, an ADR or an architecture test.
+- No commented-out code and no history ("added for …"). Git has it.
+- Scripts start with a short header: what they do and how to call them.
+
 ## Git
 
 - **Never commit or push without the user's explicit yes.** A plan step or an earlier yes is not permission. Claude and Codex ask for approval on `git commit` and `git push`.

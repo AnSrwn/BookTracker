@@ -1,5 +1,4 @@
-# XcodeGen spec of the iOS app. Generate the Xcode project with `xcodegen` in this folder;
-# the .xcodeproj is not in Git. Four configurations match the Android variants (D19).
+# Generate the Xcode project with `xcodegen` in this folder; the .xcodeproj is not in Git.
 name: BookTracker
 
 options:

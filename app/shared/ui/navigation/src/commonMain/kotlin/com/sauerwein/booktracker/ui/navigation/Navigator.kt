@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.ui.navigation
 
-/** Moves within the back stack of the current tab. Screens get it from their destination. */
+/** Moves within the back stack of the current tab. */
 interface Navigator {
     fun navigate(key: AppNavKey)
 

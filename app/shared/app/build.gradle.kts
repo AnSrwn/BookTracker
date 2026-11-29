@@ -1,6 +1,5 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
-// Assembles the app: dependency injection, the navigation graph and one back stack per tab.
 // Builds the one Kotlin framework the iOS app links ("Shared"); every shared module reaches iOS through it.
 plugins {
     id("booktracker.kmp-compose")
@@ -32,7 +31,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
         }
-        // Architecture tests (Konsist, D42) run on the JVM with the other host tests
         getByName("androidHostTest").dependencies {
             implementation(libs.konsist)
         }
@@ -41,7 +39,7 @@ kotlin {
 
 // Konsist reads the sources of every module, also those Gradle does not compile for Android (e.g.
 // iosMain). Declaring them as inputs makes Gradle rerun the architecture tests whenever any source
-// changes, instead of treating the task as up to date (review F20).
+// changes, instead of treating the task as up to date.
 tasks.withType<Test>().configureEach {
     inputs
         .files(

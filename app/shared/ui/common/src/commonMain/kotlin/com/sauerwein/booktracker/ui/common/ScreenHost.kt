@@ -12,20 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-/**
- * Connects a [ScreenViewModel] to its stateless screen. The destination calls it; every
- * destination's [ScreenDestination.Content] looks like this (D51, D53):
- *
- * ```
- * ScreenHost(
- *     viewModel = koinViewModel<BookshelfViewModel>(),
- *     onEffect = { effect -> when (effect) { is BookshelfEffect.OpenBook -> navigator.navigate(BookDetailKey(effect.bookId)) } },
- * ) { state, onEvent -> BookshelfScreen(state, onEvent) }
- * ```
- *
- * Every event goes to the ViewModel unchanged; navigation comes back as an effect. The screen gets
- * only `state` and `onEvent`, so it works in previews without a ViewModel.
- */
+/** Connects a [ScreenViewModel] to its stateless screen and hands its effects to [onEffect]. */
 @Composable
 fun <State : Any, Event : Any, Effect : Any> ScreenHost(
     viewModel: ScreenViewModel<State, Event, Effect>,

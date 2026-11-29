@@ -1,7 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Base for every shared module: Android and iOS targets, no Compose. shared/core uses only this,
-// so a Compose or Ktor import there does not compile.
+// No Compose here: shared/core uses only this plugin, so a Compose or Ktor import there does not compile
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")

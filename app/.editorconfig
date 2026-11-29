@@ -13,7 +13,7 @@ ktlint_code_style = ktlint_official
 ktlint_function_naming_ignore_when_annotated_with = Composable
 
 [*Contract.kt]
-# A screen's contract file is named after the screen (D52), not after its single type
+# A screen's contract file is named after the screen, not after its single type
 ktlint_standard_filename = disabled
 
 [*.{yml,yaml,json,xcstrings}]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PostToolUse hook (Claude: Edit|Write|MultiEdit|Bash, Codex: apply_patch|Edit|Write|Bash).
 # Remembers per session that it changed something under app/, so the turn-end check runs only for
-# sessions that touched the app (D40). A Bash command counts when it runs in app/ or names a path
+# sessions that touched the app. A Bash command counts when it runs in app/ or names a path
 # under app/; a read-only command may count too, which only costs one check.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
