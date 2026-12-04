@@ -11,7 +11,8 @@
 
 | Area | Choice |
 |---|---|
-| Language, UI | Kotlin 2.4, Compose Multiplatform 1.12, Material 3 |
+| Language, UI | Kotlin 2.4, Compose Multiplatform 1.13, Material 3 Expressive |
+| Look | Own design system on top of Material 3: theme tokens, fonts Literata and Figtree, one component per UI part ([ADR-008](adr/008-own-design-system.md)) |
 | Navigation | Navigation 3 (JetBrains multiplatform build) |
 | State | Jetpack ViewModel, own `ScreenViewModel` ([ADR-003](adr/003-screen-pattern.md)) |
 | Dependency injection | Koin Annotations, compiled and checked at build time by the Koin Compiler Plugin ([ADR-007](adr/007-koin-annotations.md)) |
@@ -46,6 +47,7 @@ flowchart TD
     features --> designsystem
     features --> navigation
     common --> navigation
+    common --> designsystem
     features --> core
     data["shared/data<br/>API, auth, database, repositories"] --> core["shared/core<br/>models, use cases, repository interfaces"]
 ```
@@ -57,6 +59,7 @@ Three layers, `core`, `data` and `ui`, plus the umbrella `app` ([ADR-002](adr/00
 - Features never depend on each other. They navigate through the keys in `ui/navigation`.
 - Konsist tests (`ArchitectureTest` in `shared/app`) check the imports: no feature imports another feature, nothing under `ui` imports `data`, `core` imports no other layer.
 - ViewModels call use cases, never `data` directly.
+- Screens and the app shell draw only design system components and use only its tokens. Konsist checks that nothing outside `designsystem` imports Material or writes `.dp`, `.sp`, colors, fonts or shapes ([ADR-008](adr/008-own-design-system.md)).
 - `app` is the only module that knows everything. iOS links only its framework `Shared`.
 
 Package names follow the module path: `shared/ui/feature/bookshelf` is `com.sauerwein.booktracker.ui.feature.bookshelf`.
@@ -78,7 +81,7 @@ flowchart LR
 - `ScreenHost` collects the state with the lifecycle and the effects only while the screen is STARTED.
 - Every event goes to the ViewModel. Navigation and messages come back as an `Effect`, which the destination carries out.
 - Every screen has a ViewModel, also a placeholder without state.
-- Messages: effect → destination → `SnackbarController` (a queue) → `GlobalSnackbarHost` in the app shell, a Material `SnackbarHost`. The visible host removes a message after showing it, so it stays visible across screen and tab changes. On Android the host sits above the keyboard.
+- Messages: effect → destination → `SnackbarController` (a queue) → `GlobalSnackbarHost` in the app shell, which shows it in the design system's `MessageBarHost`. The visible host removes a message after showing it, so it stays visible across screen and tab changes. On Android the host sits above the keyboard.
 
 ## Dependency injection
 

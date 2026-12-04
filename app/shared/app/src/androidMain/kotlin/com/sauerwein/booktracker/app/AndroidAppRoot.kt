@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -27,14 +22,13 @@ import com.sauerwein.booktracker.app.resources.tab_account
 import com.sauerwein.booktracker.app.resources.tab_add_book
 import com.sauerwein.booktracker.app.resources.tab_bookshelf
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
-import com.sauerwein.booktracker.ui.designsystem.BookTrackerTheme
-import com.sauerwein.booktracker.ui.designsystem.resources.ic_account
-import com.sauerwein.booktracker.ui.designsystem.resources.ic_add_book
-import com.sauerwein.booktracker.ui.designsystem.resources.ic_bookshelf
+import com.sauerwein.booktracker.ui.designsystem.component.IconSet
+import com.sauerwein.booktracker.ui.designsystem.component.ScreenScaffold
+import com.sauerwein.booktracker.ui.designsystem.component.TabNavigationBar
+import com.sauerwein.booktracker.ui.designsystem.component.TabNavigationItem
+import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.navigation.AppTab
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import com.sauerwein.booktracker.ui.designsystem.resources.Res as DesignRes
 
 @Composable
 fun AndroidAppRoot() {
@@ -50,25 +44,26 @@ fun AndroidAppRoot() {
             selectedTab = AppTab.BOOKSHELF
         }
 
-        // The keyboard covers the navigation bar, and the Scaffold puts the snackbar right above
-        // the bar. So the host lifts the snackbar only by the part of the keyboard above the bar.
+        // The keyboard covers the navigation bar, and the scaffold puts the message bar right above
+        // the bar. So the host lifts the message bar only by the part of the keyboard above the bar.
         var bottomBarHeight by remember { mutableIntStateOf(0) }
 
-        Scaffold(
+        ScreenScaffold(
             contentWindowInsets = WindowInsets(0),
-            snackbarHost = {
+            messageHost = {
                 GlobalSnackbarHost(
                     Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets(bottom = bottomBarHeight))),
                 )
             },
             bottomBar = {
-                NavigationBar(Modifier.onSizeChanged { bottomBarHeight = it.height }) {
+                TabNavigationBar(Modifier.onSizeChanged { bottomBarHeight = it.height }) {
                     AppTab.entries.forEach { tab ->
-                        NavigationBarItem(
+                        TabNavigationItem(
                             selected = tab == selectedTab,
                             onClick = { selectedTab = tab },
-                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
+                            icon = tab.icon,
+                            selectedIcon = tab.selectedIcon,
+                            label = stringResource(tab.label),
                         )
                     }
                 }
@@ -90,7 +85,15 @@ private val AppTab.label
 private val AppTab.icon
     get() =
         when (this) {
-            AppTab.BOOKSHELF -> DesignRes.drawable.ic_bookshelf
-            AppTab.ADD_BOOK -> DesignRes.drawable.ic_add_book
-            AppTab.ACCOUNT -> DesignRes.drawable.ic_account
+            AppTab.BOOKSHELF -> IconSet.Bookshelf
+            AppTab.ADD_BOOK -> IconSet.AddBook
+            AppTab.ACCOUNT -> IconSet.Account
+        }
+
+private val AppTab.selectedIcon
+    get() =
+        when (this) {
+            AppTab.BOOKSHELF -> IconSet.BookshelfSelected
+            AppTab.ADD_BOOK -> IconSet.AddBookSelected
+            AppTab.ACCOUNT -> IconSet.AccountSelected
         }

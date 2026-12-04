@@ -4,23 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.sauerwein.booktracker.ui.designsystem.resources.Res
-import com.sauerwein.booktracker.ui.designsystem.resources.ic_back
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import com.sauerwein.booktracker.ui.designsystem.component.BodyText
+import com.sauerwein.booktracker.ui.designsystem.component.PrimaryButton
+import com.sauerwein.booktracker.ui.designsystem.component.ScreenScaffold
+import com.sauerwein.booktracker.ui.designsystem.component.ScreenTopBar
+import com.sauerwein.booktracker.ui.designsystem.preview.ScreenPreview
+import com.sauerwein.booktracker.ui.designsystem.preview.ThemePreviews
+import com.sauerwein.booktracker.ui.designsystem.theme.Spacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceholderScreen(
     title: String,
@@ -30,30 +25,27 @@ fun PlaceholderScreen(
     actionLabel: String? = null,
     onAction: () -> Unit = {},
 ) {
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(painterResource(Res.drawable.ic_back), contentDescription = null)
-                        }
-                    }
-                },
-            )
-        },
+        topBar = { ScreenTopBar(title = title, onBack = onBack) },
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(body, style = MaterialTheme.typography.bodyLarge)
-            if (actionLabel != null) {
-                Button(onClick = onAction) { Text(actionLabel) }
-            }
+            BodyText(body, textAlign = TextAlign.Center)
+            if (actionLabel != null) PrimaryButton(actionLabel, onAction)
         }
     }
 }
+
+@ThemePreviews
+@Composable
+private fun PlaceholderScreenWithActionPreview() =
+    ScreenPreview { PlaceholderScreen("My books", "Your books show up here.", actionLabel = "Open a sample book") }
+
+@ThemePreviews
+@Composable
+private fun PlaceholderScreenWithBackPreview() =
+    ScreenPreview { PlaceholderScreen("About", "BookTracker keeps track of your books.", onBack = {}) }

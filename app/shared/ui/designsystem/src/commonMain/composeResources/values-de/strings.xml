@@ -1,0 +1,5 @@
+<resources>
+    <string name="back">Zurück</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="loading">Wird geladen</string>
+</resources>

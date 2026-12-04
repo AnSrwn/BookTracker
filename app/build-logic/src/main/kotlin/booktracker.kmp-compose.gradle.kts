@@ -17,8 +17,14 @@ kotlin {
             implementation(catalogLibrary("compose-ui"))
             implementation(catalogLibrary("compose-material3"))
             implementation(catalogLibrary("compose-components-resources"))
+            implementation(catalogLibrary("compose-ui-tooling-preview"))
         }
     }
+}
+
+// Renders the @Preview functions in Android Studio; only on the library's own runtime classpath, not in the app
+dependencies {
+    "androidRuntimeClasspath"(catalogLibrary("compose-ui-tooling"))
 }
 
 compose.resources {

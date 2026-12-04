@@ -27,8 +27,8 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | `shared/core` | Models, use cases, repository interfaces. Pure Kotlin | Compose, Ktor, Room, platform code |
 | `shared/data` | Backend API (Ktor), auth, Room database, repository implementations, `AppFlavor`/`AppEnvironment` | UI |
 | `shared/ui/navigation` | One `@Serializable` key per screen in `AppNavKey.kt`, tabs | UI, logic |
-| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost` | Look, feature code |
-| `shared/ui/designsystem` | Theme, shared components, icons | Feature logic |
+| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`. May use `designsystem` | Look, feature code |
+| `shared/ui/designsystem` | Theme tokens, fonts, components, icons ([ADR-008](docs/adr/008-own-design-system.md)) | Feature logic |
 | `shared/ui/feature/<tab>` | Screens, ViewModels, destinations, strings of one tab | Code of another feature, `data` |
 | `shared/app` | Koin start (`app/di/AppKoin.kt`), tab roots, iOS entry point `IosApp` | Feature code |
 | `android/` | Activity, Application, app resources | Screens |
@@ -58,12 +58,34 @@ Rules:
 
 - `XScreen` takes only `state` and `onEvent` (and `modifier`). Callbacks, snackbar hosts or ViewModels are not parameters.
 - Every event goes to the ViewModel; the destination never handles an event itself and never names its `XEvent` type (Konsist checks it). The ViewModel answers with effects, also for plain navigation (`XEvent.YClicked -> sendEffect(XEffect.OpenY)`), and the destination turns effects into `navigator` calls or messages. The ViewModel's `when` over the events is exhaustive, so a new event cannot get lost.
-- Messages for the user are effects too. The destination resolves the text and calls `SnackbarController.show(text)`; `GlobalSnackbarHost` in the app shell shows it, also after a screen or tab change. Only destinations call the controller, never a ViewModel or a screen; Material snackbar types are used only in `ui/common` (Konsist checks both).
+- Messages for the user are effects too. The destination resolves the text and calls `SnackbarController.show(text)`; `GlobalSnackbarHost` in the app shell shows it, also after a screen or tab change. Only destinations call the controller, never a ViewModel or a screen (Konsist checks it).
 - Every screen has all four files, also a placeholder without state: then the ViewModel is `ScreenViewModel<Unit, XEvent, XEffect>(Unit)` and the screen is `XScreen(onEvent)`.
 - Every ViewModel has a unit test: event in, state or effect out.
 - Koin collects every `@Singleton` destination; there are no lists to maintain.
 - Keep `ScreenViewModel` small. No loading, error or retry handling in it; that belongs in use cases or helpers.
 - Local-first ([ADR-004](docs/adr/004-local-first.md)): ViewModels read data from database flows (`collectIntoState`), never straight from the API.
+
+## Design system
+
+Follow [ADR-008](docs/adr/008-own-design-system.md). Everything a screen draws comes from `shared/ui/designsystem`:
+
+- Components from `ui.designsystem.component`: text roles (`TitleText`, `BodyText`, `CaptionText` …), `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `InlineButton`, `IconActionButton`, `InputField`, `SearchField`, `ScreenScaffold`, `ScreenTopBar`, `ContentCard`, `ListGroup`/`ListRow`, `StatusBadge`, `MessageState`, `LoadingState`, `ProgressIndicator`, `ConfirmDialog`, `SpotIllustration`, icons from `IconSet`.
+- Tokens from `ui.designsystem.theme`: `Spacing` and `Sizes` for paddings and sizes. Colors, text styles and shapes (`BookTrackerTheme.colors` / `.typography` / `.shapes`) are internal to the design system.
+- Outside `designsystem`: no Material imports, no `.dp`, `.sp` or `.em`, no `TextStyle`, `FontFamily`, `FontWeight`, `Color` or shapes. Konsist checks it.
+- A part or size that is missing goes into the design system first: a new component file, a new token or a new `IconSet` entry. Wrap the Material 3 part if there is one.
+- Component names say the role, without an app prefix, and never repeat a Material name. One component per file.
+- Every button has `loading` (text buttons also `loadingLabel`): indicator in place of the icon, taps ignored. A text button that can load passes its `loadingLabel` all the time, not only while loading; then it keeps its width when loading starts. A button without `loadingLabel` reserves no room for the indicator.
+- A dialog that deletes something uses `ConfirmDialog(destructive = true)`: Cancel becomes the filled button.
+
+## Previews
+
+Every design system component and every screen has at least one preview, ideally one per state (default, disabled, loading, error, empty, …). Konsist checks that each one has a preview.
+
+- Previews are `private` functions at the end of the same file, annotated `@ThemePreviews` (light and dark) from `ui.designsystem.preview`.
+- Wrap a component in `PreviewSurface { … }` and a screen in `ScreenPreview { … }`. One function per state, named `<Part><State>Preview`, e.g. `AddBookScreenWithQueryPreview`.
+- The preview calls the component or `XScreen` itself, not through a helper; otherwise Konsist does not see it.
+- Screens are previewed with a hand-built `XState` per state; they take only `state` and `onEvent`, so they need no ViewModel or Koin.
+- Sample texts in previews may be English only; they are never shown in the app.
 
 ## Dependency injection
 
@@ -80,12 +102,13 @@ Koin Annotations with the Koin Compiler Plugin ([ADR-007](docs/adr/007-koin-anno
 ## Strings and resources
 
 - Every user-visible text exists in English (`composeResources/values/strings.xml`) and German (`values-de/strings.xml`) in the module that uses it.
-- Icons are vector drawables in `shared/ui/designsystem/src/commonMain/composeResources/drawable`.
-- iOS tab titles: `ios/BookTracker/Localizable.xcstrings`. Android app name: `android/src/{main,dev}/res/values/app.xml`.
+- Icons are vector drawables in `shared/ui/designsystem/src/commonMain/composeResources/drawable`, offered to screens through `IconSet`.
+- Fonts (Literata, Figtree) are in `shared/ui/designsystem/src/commonMain/composeResources/font`, their licenses in `files/licenses`.
+- iOS tab titles: `ios/BookTracker/Localizable.xcstrings`. iOS tab tint: `AccentColor` in `ios/BookTracker/Assets.xcassets`, a copy of the design system's `primary`; change both together. Android app name: `android/src/{main,dev}/res/values/app.xml`.
 
 ## Platforms
 
 - Minimum iOS 17 and Android 14 (API 34). Liquid Glass shows only on iOS 26+.
 - iOS: the native `UITabBarController` in `ios/BookTracker/MainTabBarController.swift` holds one Compose root per tab. Compose dialogs and sheets sit under that tab bar.
 - Variants: `devDebug`, `devRelease`, `prodDebug`, `prodRelease`; iOS schemes `BookTracker-Dev` and `BookTracker-Prod` ([ADR-006](docs/adr/006-build-variants.md)).
-- Set libraries: Koin (Annotations + Compiler Plugin), Ktor, Room, Coil 3, Navigation 3, Lifecycle, kotlinx.serialization, kotlinx-coroutines-test, Konsist. Ask before adding any other.
+- Set libraries: Koin (Annotations + Compiler Plugin), Ktor, Room, Coil 3, Navigation 3, Lifecycle, kotlinx.serialization, kotlinx-coroutines-test, Konsist, Compose UI tooling (previews). Ask before adding any other.

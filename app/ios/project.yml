@@ -48,6 +48,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: BookTracker
+        # Tints the native tab bar; a copy of the design system's primary color (ADR-008)
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         # The Kotlin framework from shared/app, copied here by embedAndSignAppleFrameworkForXcode

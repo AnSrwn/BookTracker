@@ -9,7 +9,12 @@ plugins {
 kotlin {
     android {
         namespace = booktrackerNamespace
-        compileSdk = catalogVersion("android-compileSdk").toInt()
+        compileSdk {
+            version =
+                release(catalogVersion("android-compileSdk").toInt()) {
+                    minorApiLevel = catalogVersion("android-compileSdkMinor").toInt()
+                }
+        }
         minSdk = catalogVersion("android-minSdk").toInt()
         compilerOptions { jvmTarget.set(JvmTarget.fromTarget(catalogVersion("jvmTarget"))) }
         // Unit tests of commonTest run on the JVM as Android host tests (testAndroidHostTest)

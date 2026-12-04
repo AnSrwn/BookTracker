@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import com.sauerwein.booktracker.app.di.initKoin
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
-import com.sauerwein.booktracker.ui.designsystem.BookTrackerTheme
+import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.navigation.AppTab
 import platform.UIKit.UIViewController
 

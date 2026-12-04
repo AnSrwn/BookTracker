@@ -3,11 +3,12 @@ package com.sauerwein.booktracker.app
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoClassDeclaration
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
 /**
- * Rules of ADR-002, ADR-003 and ADR-007 that the compiler does not check. Konsist reads the
+ * Rules of ADR-002, ADR-003, ADR-007 and ADR-008 that the compiler does not check. Konsist reads the
  * production sources of every module in app/, so these tests cover all modules from here.
  */
 class ArchitectureTest {
@@ -182,18 +183,84 @@ class ArchitectureTest {
 
     /** Comments may name the controller; only code counts. */
     @Test
-    fun onlyUiCommonDrawsSnackbarsAndOnlyDestinationsShowMessages() {
-        val outsideCommon = files.filter { !it.packageName().isIn("$UI.common") }
-        outsideCommon.assertTrue { file ->
-            file.imports.none { import ->
-                SNACKBAR_PACKAGES.any { import.name.startsWith("$it.Snackbar") || (import.isWildcard && import.name == it) }
-            }
-        }
-        outsideCommon
-            .filter { !it.packageName().isIn(APP) }
+    fun onlyDestinationsShowMessages() {
+        files
+            .filter { !it.packageName().isIn("$UI.common") && !it.packageName().isIn(APP) }
             .filter { Regex("""\bSnackbarController\b""").containsMatchIn(it.text.replace(COMMENTS, "")) }
             .assertTrue { it.name.endsWith("Destination") }
     }
+
+    /** ADR-008: screens draw only design system components, so a part changes in one place. */
+    @Test
+    fun onlyTheDesignSystemUsesMaterial() {
+        outsideDesignSystem().assertTrue { file ->
+            // Code text, not only imports, so a fully qualified call counts too
+            MATERIAL_PACKAGES.none { file.text.replace(COMMENTS, "").contains("$it.") }
+        }
+    }
+
+    /** ADR-008: sizes and spacing come from the design system tokens. Comments may show a size. */
+    @Test
+    fun onlyTheDesignSystemWritesSizes() {
+        outsideDesignSystem().assertTrue { file ->
+            file.imports.none { it.name in UNIT_IMPORTS } && !UNIT_LITERAL.containsMatchIn(file.text.replace(COMMENTS, ""))
+        }
+    }
+
+    /** ADR-008: colors, fonts and shapes come from the theme; text, fields and pictures from its components. */
+    @Test
+    fun onlyTheDesignSystemDefinesStyles() {
+        outsideDesignSystem().assertTrue { file ->
+            file.imports.none { import -> import.name in STYLE_IMPORTS || import.name.isIn(SHAPE_PACKAGE) }
+        }
+    }
+
+    /**
+     * Every design system component and every screen can be seen in Android Studio without running
+     * the app. A preview counts only if it calls the part itself, not through a helper.
+     */
+    @Test
+    fun everyComponentAndScreenHasAPreview() {
+        files
+            .filter { it.isPreviewedUiFile() }
+            .assertTrue { file ->
+                val functions = file.functions(includeNested = false, includeLocal = false)
+                val previewCode = functions.filter { it.isPreview() }.joinToString("\n") { it.text }
+                functions
+                    .filter { it.needsPreview(file) }
+                    .all { Regex("""\b${it.name}\s*[({]""").containsMatchIn(previewCode) }
+            }
+    }
+
+    /** Previews stay out of the module's API and always show light and dark. */
+    @Test
+    fun previewsArePrivateAndShowBothThemes() {
+        files
+            .flatMap { it.functions(includeNested = false, includeLocal = false) }
+            .filter { it.isPreview() }
+            .assertTrue { it.hasPrivateModifier && it.annotations.any { annotation -> annotation.name == THEME_PREVIEWS } }
+    }
+
+    private fun KoFileDeclaration.isPreviewedUiFile(): Boolean {
+        val pkg = packageName()
+        val component = pkg.isIn(DESIGN_SYSTEM) && NOT_PREVIEWED_DESIGN_SYSTEM_PACKAGES.none { pkg.isIn(it) }
+        return component || (isInScreenPackage() && name.endsWith("Screen"))
+    }
+
+    private fun KoFunctionDeclaration.isPreview() = annotations.any { it.name in PREVIEW_ANNOTATIONS }
+
+    // Screens are internal; in the design system every public composable whose name starts upper case is a part
+    private fun KoFunctionDeclaration.needsPreview(file: KoFileDeclaration): Boolean {
+        if (!annotations.any { it.name == "Composable" } || isPreview()) return false
+        return if (file.packageName().isIn(DESIGN_SYSTEM)) {
+            !hasPrivateModifier && !hasInternalModifier && name.first().isUpperCase()
+        } else {
+            name == file.name
+        }
+    }
+
+    // Inside means package and path both, so a file in another module cannot opt out by declaring a design system package
+    private fun outsideDesignSystem() = files.filter { !(it.packageName().isIn(DESIGN_SYSTEM) && DESIGN_SYSTEM_PATH in it.path) }
 
     private fun assertLayerImportsOnly(
         layer: String,
@@ -251,7 +318,38 @@ class ArchitectureTest {
         const val UI = "$ROOT.ui"
         const val FEATURE = "$ROOT.ui.feature"
         const val APP = "$ROOT.app"
-        val SNACKBAR_PACKAGES = listOf("androidx.compose.material3", "androidx.compose.material")
+        const val DESIGN_SYSTEM = "$ROOT.ui.designsystem"
+        val NOT_PREVIEWED_DESIGN_SYSTEM_PACKAGES = listOf("$DESIGN_SYSTEM.theme", "$DESIGN_SYSTEM.preview", "$DESIGN_SYSTEM.resources")
+        const val THEME_PREVIEWS = "ThemePreviews"
+        val PREVIEW_ANNOTATIONS = setOf("Preview", THEME_PREVIEWS)
+        val MATERIAL_PACKAGES = listOf("androidx.compose.material3", "androidx.compose.material")
+        const val DESIGN_SYSTEM_PATH = "/shared/ui/designsystem/"
+        val UNIT_IMPORTS =
+            setOf(
+                "androidx.compose.ui.unit.dp",
+                "androidx.compose.ui.unit.sp",
+                "androidx.compose.ui.unit.em",
+                "androidx.compose.ui.unit.Dp",
+                "androidx.compose.ui.unit.TextUnit",
+                "androidx.compose.ui.unit.TextUnitType",
+            )
+        val UNIT_LITERAL = Regex("""\.(dp|sp|em)\b""")
+        const val SHAPE_PACKAGE = "androidx.compose.foundation.shape"
+        val STYLE_IMPORTS =
+            setOf(
+                "androidx.compose.ui.text.TextStyle",
+                "androidx.compose.ui.text.font.FontFamily",
+                "androidx.compose.ui.text.font.FontWeight",
+                "androidx.compose.ui.graphics.Color",
+                "androidx.compose.ui.graphics.Shape",
+                "androidx.compose.foundation.text.BasicText",
+                "androidx.compose.foundation.text.BasicTextField",
+                "androidx.compose.foundation.Image",
+                "androidx.compose.foundation.Canvas",
+                "androidx.compose.ui.graphics.RectangleShape",
+                "androidx.compose.ui.graphics.Brush",
+                "androidx.compose.ui.graphics.SolidColor",
+            )
 
         val COMMENTS = Regex("""/\*[\s\S]*?\*/|//[^\n]*""")
         val FORBIDDEN_KOIN_IMPORTS =
