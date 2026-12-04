@@ -1,6 +1,5 @@
 package com.sauerwein.booktracker.ui.designsystem.component
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -13,13 +12,23 @@ import com.sauerwein.booktracker.ui.designsystem.resources.back
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import org.jetbrains.compose.resources.stringResource
 
+/** An icon action on the right of [ScreenTopBar]. While [loading], taps do nothing. */
+class TopBarAction(
+    val icon: IconToken,
+    val label: String,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true,
+    val loading: Boolean = false,
+)
+
+// Actions are data, not a composable slot, so every bar button is a BarButton (glass on iOS 26+)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenTopBar(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
+    actions: List<TopBarAction> = emptyList(),
 ) {
     val colors = BookTrackerTheme.colors
     TopAppBar(
@@ -30,9 +39,11 @@ fun ScreenTopBar(
         },
         modifier = modifier,
         navigationIcon = {
-            if (onBack != null) IconActionButton(IconSet.Back, stringResource(Res.string.back), onBack)
+            if (onBack != null) BarButton(IconSet.Back, stringResource(Res.string.back), onBack, enabled = true, loading = false)
         },
-        actions = actions,
+        actions = {
+            actions.forEach { BarButton(it.icon, it.label, it.onClick, it.enabled, it.loading) }
+        },
         colors =
             TopAppBarDefaults.topAppBarColors(
                 containerColor = colors.background,
@@ -56,5 +67,16 @@ private fun ScreenTopBarWithBackPreview() = PreviewSurface { ScreenTopBar(title 
 @Composable
 private fun ScreenTopBarWithActionPreview() =
     PreviewSurface {
-        ScreenTopBar(title = "Der Steppenwolf", onBack = {}, actions = { IconActionButton(IconSet.Check, "Save", onClick = {}) })
+        ScreenTopBar(title = "Der Steppenwolf", onBack = {}, actions = listOf(TopBarAction(IconSet.Check, "Save", onClick = {})))
+    }
+
+@ThemePreviews
+@Composable
+private fun ScreenTopBarWithLoadingActionPreview() =
+    PreviewSurface {
+        ScreenTopBar(
+            title = "Der Steppenwolf",
+            onBack = {},
+            actions = listOf(TopBarAction(IconSet.Check, "Save", onClick = {}, loading = true)),
+        )
     }

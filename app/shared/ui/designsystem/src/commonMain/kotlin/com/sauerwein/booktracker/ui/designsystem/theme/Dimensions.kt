@@ -24,6 +24,9 @@ object Spacing {
 
 object Sizes {
     val touchTarget = 48.dp
+
+    /** A native iOS bar button. */
+    val barButton = 44.dp
     val buttonSmall = 40.dp
     val buttonMedium = 56.dp
     val fieldHeight = 56.dp

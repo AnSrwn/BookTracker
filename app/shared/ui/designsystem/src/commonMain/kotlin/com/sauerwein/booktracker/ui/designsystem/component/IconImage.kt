@@ -31,27 +31,31 @@ import com.sauerwein.booktracker.ui.designsystem.theme.Sizes
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-/** An icon the design system offers. Screens pick one from [IconSet]. */
+/**
+ * An icon the design system offers. Screens pick one from [IconSet]. [symbol] is the SF Symbol
+ * iOS shows where it draws the icon natively, for example in a glass bar button.
+ */
 @Immutable
 class IconToken internal constructor(
     internal val resource: DrawableResource,
+    internal val symbol: String,
 )
 
 object IconSet {
-    val Back = IconToken(Res.drawable.ic_back)
-    val Search = IconToken(Res.drawable.ic_search)
-    val Clear = IconToken(Res.drawable.ic_clear)
-    val Scan = IconToken(Res.drawable.ic_scan)
-    val Add = IconToken(Res.drawable.ic_add)
-    val Check = IconToken(Res.drawable.ic_check)
-    val Error = IconToken(Res.drawable.ic_error)
-    val ChevronRight = IconToken(Res.drawable.ic_chevron_right)
-    val Bookshelf = IconToken(Res.drawable.ic_bookshelf)
-    val BookshelfSelected = IconToken(Res.drawable.ic_bookshelf_filled)
-    val AddBook = IconToken(Res.drawable.ic_add_book)
-    val AddBookSelected = IconToken(Res.drawable.ic_add_book_filled)
-    val Account = IconToken(Res.drawable.ic_account_outlined)
-    val AccountSelected = IconToken(Res.drawable.ic_account)
+    val Back = IconToken(Res.drawable.ic_back, "chevron.backward")
+    val Search = IconToken(Res.drawable.ic_search, "magnifyingglass")
+    val Clear = IconToken(Res.drawable.ic_clear, "xmark")
+    val Scan = IconToken(Res.drawable.ic_scan, "barcode.viewfinder")
+    val Add = IconToken(Res.drawable.ic_add, "plus")
+    val Check = IconToken(Res.drawable.ic_check, "checkmark")
+    val Error = IconToken(Res.drawable.ic_error, "exclamationmark.circle")
+    val ChevronRight = IconToken(Res.drawable.ic_chevron_right, "chevron.forward")
+    val Bookshelf = IconToken(Res.drawable.ic_bookshelf, "books.vertical")
+    val BookshelfSelected = IconToken(Res.drawable.ic_bookshelf_filled, "books.vertical.fill")
+    val AddBook = IconToken(Res.drawable.ic_add_book, "plus.circle")
+    val AddBookSelected = IconToken(Res.drawable.ic_add_book_filled, "plus.circle.fill")
+    val Account = IconToken(Res.drawable.ic_account_outlined, "person.crop.circle")
+    val AccountSelected = IconToken(Res.drawable.ic_account, "person.crop.circle.fill")
 }
 
 enum class IconTone { DEFAULT, MUTED, PRIMARY, ERROR }

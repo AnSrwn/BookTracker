@@ -13,6 +13,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 private val LocalColors = staticCompositionLocalOf { LightColors }
 private val LocalTypography = staticCompositionLocalOf<BookTrackerTypography> { error("BookTrackerTheme is missing") }
 private val LocalShapes = staticCompositionLocalOf { BookTrackerShapes() }
+private val LocalDark = staticCompositionLocalOf { false }
 
 @Composable
 fun BookTrackerTheme(
@@ -32,6 +33,7 @@ fun BookTrackerTheme(
         LocalColors provides colors,
         LocalTypography provides typography,
         LocalShapes provides shapes,
+        LocalDark provides dark,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colors.toMaterial(dark),
@@ -56,4 +58,9 @@ internal object BookTrackerTheme {
     val shapes: BookTrackerShapes
         @Composable @ReadOnlyComposable
         get() = LocalShapes.current
+
+    /** Native iOS views follow the app's theme choice, not only the system's. */
+    val isDark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalDark.current
 }
