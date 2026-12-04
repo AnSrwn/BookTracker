@@ -19,10 +19,11 @@
   - Only the design system reads the tokens: `object BookTrackerTheme` (colors, typography, shapes) and the generated `Res` are internal. Screens get `Spacing` and `Sizes`, and the theme function for the app shell.
   - Experimental Material APIs stay inside their wrapper. Today only `ProgressIndicator` opts in, for `LoadingIndicator`.
   - Previews: every component and screen has a preview per state, in light and dark (`@ThemePreviews`). `ui-tooling` renders them in Android Studio and sits only on the library's own runtime classpath, not in the app.
+  - Keyboard: a tap outside an input field closes the keyboard. `Modifier.hideKeyboardOnTapOutside()` does it, and `ScreenScaffold` puts it on every screen.
   - Messages: `MessageBarHost` and `MessageBarHostState` wrap Material's snackbar host, so `ui/common` needs no Material either.
 - **Consequences:**
   - ➕ A change to the look happens in one place, and both platforms get it.
-  - ➕ Konsist checks that every component and screen has a preview, and that outside the design system there are no Material imports, no `.dp`, `.sp` or `.em`, and no own text styles, fonts, colors or shapes. Each rule was verified with a deliberate violation.
+  - ➕ Konsist checks that every component and screen has a preview, that every screen with an input field closes the keyboard on a tap outside, and that outside the design system there are no Material imports, no `.dp`, `.sp` or `.em`, and no own text styles, fonts, colors or shapes. Each rule was verified with a deliberate violation.
   - ➕ Unit tests check the WCAG AA contrast of the color pairs in light and dark, and the token values of the mockups.
   - ➖ More code: each Material part needs a wrapper, and a new Material parameter only reaches screens through it.
   - ↪ The user's theme choice (light, dark, system) is stored with the Account step; `BookTrackerTheme(mode)` already takes it.

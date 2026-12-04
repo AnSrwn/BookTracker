@@ -215,6 +215,14 @@ class ArchitectureTest {
         }
     }
 
+    /** ADR-008: a tap outside an input field closes the keyboard; ScreenScaffold does it for the whole screen. */
+    @Test
+    fun inputFieldsHideTheKeyboardOnTapOutside() {
+        outsideDesignSystem()
+            .filter { INPUT_FIELD_CALL.containsMatchIn(it.text.replace(COMMENTS, "")) }
+            .assertTrue { KEYBOARD_DISMISS_CALL.containsMatchIn(it.text.replace(COMMENTS, "")) }
+    }
+
     /**
      * Every design system component and every screen can be seen in Android Studio without running
      * the app. A preview counts only if it calls the part itself, not through a helper.
@@ -351,6 +359,8 @@ class ArchitectureTest {
                 "androidx.compose.ui.graphics.SolidColor",
             )
 
+        val INPUT_FIELD_CALL = Regex("""\b(InputField|SearchField)\s*\(""")
+        val KEYBOARD_DISMISS_CALL = Regex("""\b(ScreenScaffold|hideKeyboardOnTapOutside)\s*\(""")
         val COMMENTS = Regex("""/\*[\s\S]*?\*/|//[^\n]*""")
         val FORBIDDEN_KOIN_IMPORTS =
             listOf(

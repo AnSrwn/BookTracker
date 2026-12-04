@@ -23,7 +23,8 @@ fun ScreenScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        modifier = modifier,
+        // Every screen with an input field gets this, so no screen can forget it
+        modifier = modifier.hideKeyboardOnTapOutside(),
         topBar = topBar,
         bottomBar = bottomBar,
         snackbarHost = messageHost,
