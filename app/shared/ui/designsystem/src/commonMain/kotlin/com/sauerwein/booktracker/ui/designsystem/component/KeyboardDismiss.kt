@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /**
  * Closes the keyboard and clears the focus when the user taps on this element outside an input
- * field. Put it on the root of a screen; [ScreenScaffold] already does.
+ * field.
  *
  * Children that handle a tap (buttons, tabs, fields) take it first, so they keep working, and a
  * scroll is not a tap. Only taps on empty space or plain text reach this listener.

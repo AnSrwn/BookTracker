@@ -1,6 +1,7 @@
 package com.sauerwein.booktracker.ui.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -40,8 +41,10 @@ fun BookTrackerTheme(
             motionScheme = MotionScheme.expressive(),
             shapes = shapes.toMaterial(),
             typography = typography.toMaterial(),
-            content = content,
-        )
+        ) {
+            // Text and icons without their own color use it; outside a Scaffold, for example in previews, it would be black
+            CompositionLocalProvider(LocalContentColor provides colors.onSurface, content = content)
+        }
     }
 }
 

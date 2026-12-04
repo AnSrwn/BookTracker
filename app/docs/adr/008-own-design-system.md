@@ -12,12 +12,12 @@
 
 - **Rules:**
   - Theme in `ui.designsystem.theme`: `BookTrackerTheme` (light, dark or system) with `BookTrackerTheme.colors`, `.typography` and `.shapes`. Constants in `FontSizes`, `LineHeights`, `LetterSpacings`, `Spacing`, `Sizes` and `CornerRadii`. Text styles take their sizes from `FontSizes`.
-  - Components in `ui.designsystem.component`, one file each. Names say the role (`PrimaryButton`, `InputField`, `MessageBar`), never an app prefix, and never clash with Material names.
+  - Components in `ui.designsystem.component`, one main component per file with the parts that only work with it. Names say the role (`PrimaryButton`, `InputField`, `MessageBar`), never an app prefix, and never clash with Material names.
   - A component wraps the Material 3 part where Material has one, otherwise it draws the part. The wrapper maps our tokens to Material, so `MaterialExpressiveTheme` gets our colors, fonts and shapes as well.
   - Screens pick a role, not a style: `TitleText` instead of a `TextStyle`, `IconSet.Search` instead of a drawable, `ButtonSize.SMALL` instead of a height.
   - A part that is missing goes into the design system first, then into the screen.
   - Only the design system reads the tokens: `object BookTrackerTheme` (colors, typography, shapes) and the generated `Res` are internal. Screens get `Spacing` and `Sizes`, and the theme function for the app shell.
-  - Experimental Material APIs stay inside their wrapper. Today only `ProgressIndicator` opts in, for `LoadingIndicator`.
+  - Experimental APIs stay inside their wrapper. Today: `ProgressIndicator` (`LoadingIndicator`), `ScreenTopBar` (`TopAppBar`) and, on iOS, `BarButton` (`placedAsOverlay` of `UIKitView`).
   - Previews: every component and screen has a preview per state, in light and dark (`@ThemePreviews`). `ui-tooling` renders them in Android Studio and sits only on the library's own runtime classpath, not in the app.
   - Top bar: `ScreenTopBar` takes its actions as `TopBarAction`s, not as composables. `BarButton` draws back and actions: on iOS 26+ a native Liquid Glass `UIButton` in a `UIKitView`, elsewhere an `IconActionButton`. Each `IconToken` names the SF Symbol iOS uses there.
   - Icons: each platform keeps its own style. `IconImage` draws the Material drawable on Android and the icon's SF Symbol on iOS (rendered to a bitmap, tinted by Compose). Previews show the Android drawables.

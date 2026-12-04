@@ -26,14 +26,20 @@ import platform.UIKit.UIImageSymbolConfiguration
 import platform.UIKit.UIImageSymbolWeightMedium
 import platform.posix.memcpy
 
-// The icon is drawn once per symbol and pixel size into a black bitmap; Icon tints it like a drawable
+// Drawn once per symbol and pixel size for the whole app, so a list with an icon per row draws it
+// only once. Composition runs on the main thread, so a plain map is enough. Icon tints the black
+// bitmap like a drawable.
+private val symbolCache = mutableMapOf<Pair<String, Int>, ImageBitmap?>()
+
 @Composable
 internal actual fun iconPainter(
     icon: IconToken,
     size: Dp,
 ): Painter {
-    val px = with(LocalDensity.current) { size.toPx() }.toDouble()
-    val bitmap = remember(icon.symbol, px) { renderSymbol(icon.symbol, px) }
+    val px = with(LocalDensity.current) { size.roundToPx() }
+    val key = icon.symbol to px
+    // getOrPut would draw an unknown symbol again each time, because its cached value is null
+    val bitmap = if (key in symbolCache) symbolCache[key] else renderSymbol(icon.symbol, px.toDouble()).also { symbolCache[key] = it }
     // An unknown symbol falls back to the drawable, so an icon never goes missing
     return if (bitmap != null) remember(bitmap) { BitmapPainter(bitmap) } else painterResource(icon.resource)
 }

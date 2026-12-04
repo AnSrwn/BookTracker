@@ -73,7 +73,7 @@ Follow [ADR-008](docs/adr/008-own-design-system.md). Everything a screen draws c
 - Tokens from `ui.designsystem.theme`: `Spacing` and `Sizes` for paddings and sizes. Colors, text styles and shapes (`BookTrackerTheme.colors` / `.typography` / `.shapes`) are internal to the design system.
 - Outside `designsystem`: no Material imports, no `.dp`, `.sp` or `.em`, no `TextStyle`, `FontFamily`, `FontWeight`, `Color` or shapes. Konsist checks it.
 - A part or size that is missing goes into the design system first: a new component file, a new token or a new `IconSet` entry. Wrap the Material 3 part if there is one.
-- Component names say the role, without an app prefix, and never repeat a Material name. One component per file.
+- Component names say the role, without an app prefix, and never repeat a Material name. One main component per file, plus the parts that only work with it (for example `ListRow` and `ListDivider` with `ListGroup`, `LoadingState` with `MessageState`).
 - Every button has `loading` (text buttons also `loadingLabel`): indicator in place of the icon, taps ignored. A text button that can load passes its `loadingLabel` all the time, not only while loading; then it keeps its width when loading starts. A button without `loadingLabel` reserves no room for the indicator.
 - Top bar actions are `TopBarAction`s in `ScreenTopBar(actions = …)`. On iOS 26+ back and actions are native glass buttons; a new `IconSet` entry needs its SF Symbol name.
 - A tap outside an input field closes the keyboard. Put every `InputField` and `SearchField` in a `ScreenScaffold`, which does it already, or under a root with `Modifier.hideKeyboardOnTapOutside()`. Konsist checks it.

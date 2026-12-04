@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.designsystem.theme.Spacing
 
-/** Shows a preview in light and dark. Put it on every preview function of a component or screen. */
+/** Shows a preview in light and dark. */
 @Preview(name = "Light")
 @Preview(name = "Dark", uiMode = UI_MODE_NIGHT)
 annotation class ThemePreviews
