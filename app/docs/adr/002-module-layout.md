@@ -8,8 +8,8 @@
 | `shared/core` | Domain: models, use cases, repository interfaces. Pure Kotlin | – |
 | `shared/data` | Backend API, auth, local database, repository implementations | `core` |
 | `shared/ui/navigation` | Navigation 3 keys and tabs, no UI | – |
-| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination` | `ui/navigation` |
-| `shared/ui/designsystem` | Theme, components, icons | – |
+| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination` | `ui/navigation`, `ui/designsystem` |
+| `shared/ui/designsystem` | Theme, components, icons ([ADR-008](008-own-design-system.md)) | – |
 | `shared/ui/feature/*` | Screens and ViewModels of one tab | `core`, `ui/navigation`, `ui/common`, `ui/designsystem` |
 | `shared/app` | DI, tab roots, the iOS framework `Shared` | all |
 | `android` | Android app: Activity, Application, resources | `shared/app` |

@@ -9,5 +9,6 @@
 | [005](005-own-oidc-code.md) | Own code for the Keycloak login instead of an OIDC library |
 | [006](006-build-variants.md) | Four build variants, dev app next to the prod app |
 | [007](007-koin-annotations.md) | Koin Annotations with the Koin Compiler Plugin |
+| [008](008-own-design-system.md) | Own design system on top of Material 3 |
 
 Same format as the [backend ADRs](../../../backend/docs/adr/README.md): Context, Decision and Consequences (➕ benefit, ➖ cost, ↪ way out later, ⚠ warning).
