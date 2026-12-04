@@ -104,7 +104,7 @@ Koin Annotations with the Koin Compiler Plugin ([ADR-007](docs/adr/007-koin-anno
 ## Strings and resources
 
 - Every user-visible text exists in English (`composeResources/values/strings.xml`) and German (`values-de/strings.xml`) in the module that uses it.
-- Icons are vector drawables in `shared/ui/designsystem/src/commonMain/composeResources/drawable`, offered to screens through `IconSet`.
+- Icons are vector drawables in `shared/ui/designsystem/src/commonMain/composeResources/drawable`, offered to screens through `IconSet`. Each `IconSet` entry also names an SF Symbol; iOS shows that instead of the drawable.
 - Fonts (Literata, Figtree) are in `shared/ui/designsystem/src/commonMain/composeResources/font`, their licenses in `files/licenses`.
 - iOS tab titles: `ios/BookTracker/Localizable.xcstrings`. iOS tab tint: `AccentColor` in `ios/BookTracker/Assets.xcassets`, a copy of the design system's `primary`; change both together. Android app name: `android/src/{main,dev}/res/values/app.xml`.
 

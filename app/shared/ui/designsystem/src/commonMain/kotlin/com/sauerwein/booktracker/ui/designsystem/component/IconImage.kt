@@ -29,7 +29,6 @@ import com.sauerwein.booktracker.ui.designsystem.resources.ic_search
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.designsystem.theme.Sizes
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * An icon the design system offers. Screens pick one from [IconSet]. [symbol] is the SF Symbol
@@ -48,7 +47,7 @@ object IconSet {
     val Scan = IconToken(Res.drawable.ic_scan, "barcode.viewfinder")
     val Add = IconToken(Res.drawable.ic_add, "plus")
     val Check = IconToken(Res.drawable.ic_check, "checkmark")
-    val Error = IconToken(Res.drawable.ic_error, "exclamationmark.circle")
+    val Error = IconToken(Res.drawable.ic_error, "exclamationmark.circle.fill")
     val ChevronRight = IconToken(Res.drawable.ic_chevron_right, "chevron.forward")
     val Bookshelf = IconToken(Res.drawable.ic_bookshelf, "books.vertical")
     val BookshelfSelected = IconToken(Res.drawable.ic_bookshelf_filled, "books.vertical.fill")
@@ -77,7 +76,7 @@ fun IconImage(
     size: IconSize = IconSize.REGULAR,
 ) {
     Icon(
-        painter = painterResource(icon.resource),
+        painter = iconPainter(icon, size.dp),
         contentDescription = contentDescription,
         modifier = modifier.size(size.dp),
         tint = tone.color(),

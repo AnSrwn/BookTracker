@@ -20,6 +20,7 @@
   - Experimental Material APIs stay inside their wrapper. Today only `ProgressIndicator` opts in, for `LoadingIndicator`.
   - Previews: every component and screen has a preview per state, in light and dark (`@ThemePreviews`). `ui-tooling` renders them in Android Studio and sits only on the library's own runtime classpath, not in the app.
   - Top bar: `ScreenTopBar` takes its actions as `TopBarAction`s, not as composables. `BarButton` draws back and actions: on iOS 26+ a native Liquid Glass `UIButton` in a `UIKitView`, elsewhere an `IconActionButton`. Each `IconToken` names the SF Symbol iOS uses there.
+  - Icons: each platform keeps its own style. `IconImage` draws the Material drawable on Android and the icon's SF Symbol on iOS (rendered to a bitmap, tinted by Compose). Previews show the Android drawables.
   - Keyboard: a tap outside an input field closes the keyboard. `Modifier.hideKeyboardOnTapOutside()` does it, and `ScreenScaffold` puts it on every screen.
   - Messages: `MessageBarHost` and `MessageBarHostState` wrap Material's snackbar host, so `ui/common` needs no Material either.
 - **Consequences:**
