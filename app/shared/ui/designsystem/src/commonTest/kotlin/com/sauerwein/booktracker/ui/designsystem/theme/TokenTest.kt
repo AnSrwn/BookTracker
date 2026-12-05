@@ -29,8 +29,6 @@ class TokenTest {
             mapOf(
                 "display" to Expected(display, serif, FontWeight.SemiBold, FontSizes.display, LineHeights.display),
                 "headline" to Expected(headline, serif, FontWeight.SemiBold, FontSizes.headline, LineHeights.headline),
-                "headlineSmall" to
-                    Expected(headlineSmall, serif, FontWeight.SemiBold, FontSizes.headlineSmall, LineHeights.headlineSmall),
                 "title" to Expected(title, serif, FontWeight.SemiBold, FontSizes.title, LineHeights.title),
                 "listTitle" to Expected(listTitle, serif, FontWeight.SemiBold, FontSizes.listTitle, LineHeights.listTitle),
                 "body" to Expected(body, sans, FontWeight.Normal, FontSizes.body, LineHeights.body),
@@ -46,11 +44,17 @@ class TokenTest {
         }
 
     @Test
-    fun fontSizesMatchTheBoard() {
+    fun fontSizesFollowTheScale() {
         assertEquals(
-            listOf(40.sp, 32.sp, 24.sp, 26.sp, 17.sp, 16.sp, 17.sp, 15.sp, 14.sp, 13.sp, 13.sp, 12.sp),
+            listOf(40.sp, 32.sp, 24.sp, 16.sp, 16.sp, 16.sp, 14.sp, 14.sp, 14.sp, 12.sp, 12.sp),
             with(FontSizes) {
-                listOf(display, headline, headlineSmall, title, listTitle, body, labelLarge, label, fieldLabel, caption, overline, tab)
+                listOf(display, headline, title, listTitle, body, labelLarge, label, fieldLabel, caption, overline, tab)
+            },
+        )
+        assertEquals(
+            listOf(48.sp, 40.sp, 32.sp, 22.sp, 24.sp, 24.sp, 20.sp, 20.sp, 20.sp, 16.sp, 16.sp),
+            with(LineHeights) {
+                listOf(display, headline, title, listTitle, body, labelLarge, label, fieldLabel, caption, overline, tab)
             },
         )
     }
