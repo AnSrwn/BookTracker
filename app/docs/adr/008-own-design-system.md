@@ -11,7 +11,7 @@
 | Check | none | Konsist |
 
 - **Rules:**
-  - Theme in `ui.designsystem.theme`: `BookTrackerTheme` (light, dark or system) with `BookTrackerTheme.colors`, `.typography` and `.shapes`. Constants in `FontSizes`, `LineHeights`, `LetterSpacings`, `Spacing`, `Sizes` and `CornerRadii`. Text styles take their sizes from `FontSizes`.
+  - Theme in `ui.designsystem.theme`: `BookTrackerTheme` (light, dark or system) with `BookTrackerTheme.colors`, `.typography` and `.shapes`. Constants in `FontSizes`, `LineHeights`, `LetterSpacings`, `Spacing`, `Sizes` and `CornerRadii`. Text styles take their sizes from `FontSizes`. The sizes follow one scale with even steps (12, 14, 16, 24, 32, 40) instead of copying each size from the mockups.
   - Components in `ui.designsystem.component`, one main component per file with the parts that only work with it. Names say the role (`PrimaryButton`, `InputField`, `MessageBar`), never an app prefix, and never clash with Material names.
   - A component wraps the Material 3 part where Material has one, otherwise it draws the part. The wrapper maps our tokens to Material, so `MaterialExpressiveTheme` gets our colors, fonts and shapes as well.
   - Screens pick a role, not a style: `TitleText` instead of a `TextStyle`, `IconSet.Search` instead of a drawable, `ButtonSize.SMALL` instead of a height.

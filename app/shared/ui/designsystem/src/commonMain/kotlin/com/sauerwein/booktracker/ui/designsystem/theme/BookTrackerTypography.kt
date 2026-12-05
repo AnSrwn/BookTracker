@@ -19,7 +19,6 @@ import org.jetbrains.compose.resources.Font
 internal data class BookTrackerTypography(
     val display: TextStyle,
     val headline: TextStyle,
-    val headlineSmall: TextStyle,
     val title: TextStyle,
     val listTitle: TextStyle,
     val body: TextStyle,
@@ -54,7 +53,6 @@ internal fun bookTrackerTypography(
     return BookTrackerTypography(
         display = style(serif, FontWeight.SemiBold, FontSizes.display, LineHeights.display),
         headline = style(serif, FontWeight.SemiBold, FontSizes.headline, LineHeights.headline),
-        headlineSmall = style(serif, FontWeight.SemiBold, FontSizes.headlineSmall, LineHeights.headlineSmall),
         title = style(serif, FontWeight.SemiBold, FontSizes.title, LineHeights.title),
         listTitle = style(serif, FontWeight.SemiBold, FontSizes.listTitle, LineHeights.listTitle),
         body = style(sans, FontWeight.Normal, FontSizes.body, LineHeights.body),
@@ -88,7 +86,7 @@ internal fun BookTrackerTypography.toMaterial() =
         displaySmall = headline,
         headlineLarge = headline,
         headlineMedium = headline,
-        headlineSmall = headlineSmall,
+        headlineSmall = title,
         titleLarge = title,
         titleMedium = listTitle,
         titleSmall = listTitle,
