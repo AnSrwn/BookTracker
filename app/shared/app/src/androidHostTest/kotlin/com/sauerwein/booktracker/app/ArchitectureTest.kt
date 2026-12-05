@@ -39,6 +39,25 @@ class ArchitectureTest {
             }
     }
 
+    /** Like the backend: one class per use case, named `XUseCase`, in its own file in `core.<area>.usecases`. */
+    @Test
+    fun everyUseCaseHasItsOwnFileInAUseCasesPackage() {
+        files
+            .filter { file ->
+                val classes = file.classes(includeNested = false)
+                val holdsUseCase = classes.any { it.name.endsWith("UseCase") || it.hasAnnotation("Factory") }
+
+                file.packageName().isIn(CORE) && (holdsUseCase || file.packageName().endsWith(".usecases"))
+            }.assertTrue { file ->
+                val classes = file.classes(includeNested = false)
+
+                classes.size == 1 &&
+                    classes.single().name.endsWith("UseCase") &&
+                    classes.single().name == file.name &&
+                    file.packageName().endsWith(".usecases")
+            }
+    }
+
     @Test
     fun koinModulesAndTheKoinApplicationLiveInDiPackages() {
         Konsist

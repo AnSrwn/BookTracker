@@ -27,7 +27,13 @@ fun ListDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier = modifier, thickness = Sizes.border, color = BookTrackerTheme.colors.divider)
 }
 
-enum class ListRowTone { DEFAULT, DESTRUCTIVE }
+enum class ListRowTone {
+    DEFAULT,
+
+    /** An action such as "Sign out": in the primary color, without a chevron. */
+    PRIMARY,
+    DESTRUCTIVE,
+}
 
 /** One row: title, optional supporting text and value. A row with [onClick] shows a chevron. */
 @Composable
@@ -41,17 +47,27 @@ fun ListRow(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = BookTrackerTheme.colors
-    val destructive = tone == ListRowTone.DESTRUCTIVE
-    val headline: @Composable () -> Unit = { BodyText(title, tone = if (destructive) TextTone.ERROR else TextTone.DEFAULT) }
+    val textTone =
+        when (tone) {
+            ListRowTone.DEFAULT -> TextTone.DEFAULT
+            ListRowTone.PRIMARY -> TextTone.PRIMARY
+            ListRowTone.DESTRUCTIVE -> TextTone.ERROR
+        }
+    val iconTone =
+        when (tone) {
+            ListRowTone.DEFAULT -> IconTone.MUTED
+            ListRowTone.PRIMARY -> IconTone.PRIMARY
+            ListRowTone.DESTRUCTIVE -> IconTone.ERROR
+        }
+    val headline: @Composable () -> Unit = { BodyText(title, tone = textTone) }
     val supporting: (@Composable () -> Unit)? = supportingText?.let { { CaptionText(it) } }
-    val leading: (@Composable () -> Unit)? =
-        icon?.let { { IconImage(it, contentDescription = null, tone = if (destructive) IconTone.ERROR else IconTone.MUTED) } }
+    val leading: (@Composable () -> Unit)? = icon?.let { { IconImage(it, contentDescription = null, tone = iconTone) } }
     val trailing: (@Composable () -> Unit)? =
         if (value != null || onClick != null) {
             {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
                     if (value != null) CaptionText(value)
-                    if (onClick != null && !destructive) {
+                    if (onClick != null && tone == ListRowTone.DEFAULT) {
                         IconImage(IconSet.ChevronRight, contentDescription = null, tone = IconTone.MUTED)
                     }
                 }
@@ -97,10 +113,10 @@ private fun ListGroupPreview() =
 
 @ThemePreviews
 @Composable
-private fun ListRowDestructivePreview() =
+private fun ListRowActionsPreview() =
     PreviewSurface {
         ListGroup {
-            ListRow("Sign out", onClick = {})
+            ListRow("Sign out", icon = IconSet.SignOut, tone = ListRowTone.PRIMARY, onClick = {})
             ListDivider()
             ListRow("Delete account", icon = IconSet.Error, tone = ListRowTone.DESTRUCTIVE, onClick = {})
         }

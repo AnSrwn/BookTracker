@@ -10,5 +10,6 @@
 | [006](006-build-variants.md) | Four build variants, dev app next to the prod app |
 | [007](007-koin-annotations.md) | Koin Annotations with the Koin Compiler Plugin |
 | [008](008-own-design-system.md) | Own design system on top of Material 3 |
+| [009](009-sessions.md) | Sessions last 30 days and end only on purpose |
 
 Same format as the [backend ADRs](../../../backend/docs/adr/README.md): Context, Decision and Consequences (➕ benefit, ➖ cost, ↪ way out later, ⚠ warning).

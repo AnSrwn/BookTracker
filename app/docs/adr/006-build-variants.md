@@ -9,7 +9,7 @@
 | Name | BookTracker Dev | BookTracker |
 | Backend at start | `api.dev.booktracker.sauerwein.me`, realm `booktracker-dev` | `api.booktracker.sauerwein.me`, realm `booktracker` |
 | Login redirect | `booktracker-dev://auth/callback` | `booktracker://auth/callback` |
-| Dev menu | yes (auth step): switch dev ↔ prod | no |
+| Dev menu | yes: Developer screen, switch dev ↔ prod | no |
 
 - **Consequences:**
   - ➕ Dev and prod app install side by side.

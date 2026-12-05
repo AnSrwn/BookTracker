@@ -1,0 +1,11 @@
+<resources>
+    <string name="welcome_title">BookTracker</string>
+    <string name="welcome_tagline">Scanne einen Barcode oder suche, um deine Bücher hinzuzufügen.</string>
+    <string name="welcome_sign_in">Anmelden</string>
+    <string name="welcome_signing_in">Anmeldung läuft</string>
+    <string name="welcome_create_account">Konto erstellen</string>
+    <string name="welcome_creating_account">Konto wird erstellt</string>
+    <string name="welcome_developer">Entwickler</string>
+    <string name="welcome_sign_in_failed">Die Anmeldung hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="welcome_confirm_email_hint">Konto erstellt? Bestätige deine E-Mail-Adresse und melde dich dann an.</string>
+</resources>

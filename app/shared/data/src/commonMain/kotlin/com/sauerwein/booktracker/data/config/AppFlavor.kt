@@ -10,7 +10,7 @@ package com.sauerwein.booktracker.data.config
 enum class AppFlavor(
     val id: String,
     val defaultEnvironment: AppEnvironment,
-    private val redirectScheme: String,
+    val redirectScheme: String,
 ) {
     DEV(id = "dev", defaultEnvironment = AppEnvironment.DEV, redirectScheme = "booktracker-dev"),
     PROD(id = "prod", defaultEnvironment = AppEnvironment.PROD, redirectScheme = "booktracker"),
