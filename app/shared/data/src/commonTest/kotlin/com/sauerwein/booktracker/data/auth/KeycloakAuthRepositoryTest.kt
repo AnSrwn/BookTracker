@@ -1,0 +1,364 @@
+package com.sauerwein.booktracker.data.auth
+
+import com.sauerwein.booktracker.core.auth.Account
+import com.sauerwein.booktracker.core.auth.AuthResult
+import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.data.ApplicationScope
+import com.sauerwein.booktracker.data.config.AppEnvironment
+import com.sauerwein.booktracker.data.config.AppFlavor
+import com.sauerwein.booktracker.data.config.CurrentEnvironment
+import com.sauerwein.booktracker.data.platform.BrowserResult
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondError
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestData
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class KeycloakAuthRepositoryTest {
+    private val store = FakeSecureStore()
+    private val browser = FakeAuthBrowser()
+    private val clock = FixedClock()
+    private val requests = mutableListOf<HttpRequestData>()
+    private var tokenAnswer: () -> TokenAnswer = { TokenAnswer.Json(tokenJson()) }
+    private val revoked = CompletableDeferred<String>()
+
+    /** While set, token requests wait until the test completes it. */
+    private var tokenGate: CompletableDeferred<Unit>? = null
+
+    private sealed interface TokenAnswer {
+        data class Json(
+            val body: String,
+            val status: HttpStatusCode = HttpStatusCode.OK,
+        ) : TokenAnswer
+
+        data object Offline : TokenAnswer
+    }
+
+    private val http =
+        HttpClient(
+            MockEngine { request ->
+                requests += request
+
+                if (request.url.encodedPath.endsWith("/revoke")) {
+                    revoked.complete(request.form["token"].orEmpty())
+                    return@MockEngine respondError(HttpStatusCode.ServiceUnavailable)
+                }
+
+                tokenGate?.await()
+
+                when (val answer = tokenAnswer()) {
+                    is TokenAnswer.Json -> respondJson(answer.body, answer.status)
+                    TokenAnswer.Offline -> throw IOException("offline")
+                }
+            },
+        ) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
+
+    private val tokenRequests get() = requests.filter { it.url.encodedPath.endsWith("/token") }
+
+    private fun TestScope.repository(): KeycloakAuthRepository =
+        KeycloakAuthRepository(
+            tokenClient = TokenClient(http),
+            environment = CurrentEnvironment(AppFlavor.DEV, FakeSettingsStore()),
+            scope = ApplicationScope(backgroundScope),
+            clock = clock,
+            flavor = AppFlavor.DEV,
+            store = store,
+            browser = browser,
+        ).also { runCurrent() }
+
+    private fun storeSession(
+        accessTokenExpiresAt: Long = clock.epochSeconds + 1800,
+        environment: AppEnvironment = AppEnvironment.DEV,
+    ) {
+        val session =
+            StoredSession(environment, "refresh-1", "access-1", accessTokenExpiresAt, name = "Jamie Reader", email = "jamie@example.com")
+        store.values["session"] = Json.encodeToString(session)
+    }
+
+    /** Redirects back with the state of the request, like Keycloak after a successful login. */
+    private fun redirectWithCode(state: (Url) -> String? = { it.parameters["state"] }) {
+        browser.respond = { url ->
+            val issuer = AppEnvironment.DEV.issuerUrl
+            BrowserResult.Redirect("booktracker-dev://auth/callback?code=abc&state=${state(Url(url))}&iss=$issuer")
+        }
+    }
+
+    @Test
+    fun withNothingStoredTheUserIsSignedOut() =
+        runTest {
+            assertEquals(SessionState.SignedOut, repository().session.value)
+        }
+
+    @Test
+    fun aStoredSessionSignsInWithoutNetwork() =
+        runTest {
+            storeSession()
+
+            assertEquals(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com")), repository().session.value)
+            assertTrue(requests.isEmpty())
+        }
+
+    @Test
+    fun aSessionOfTheOtherServerIsDropped() =
+        runTest {
+            storeSession(environment = AppEnvironment.PROD)
+
+            assertEquals(SessionState.SignedOut, repository().session.value)
+            assertTrue(store.values.isEmpty())
+        }
+
+    @Test
+    fun signInExchangesTheCodeWithTheMatchingVerifierAndStoresTheSession() =
+        runTest {
+            val repository = repository()
+            redirectWithCode()
+
+            assertEquals(AuthResult.SUCCESS, repository.signIn())
+
+            assertEquals(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com")), repository.session.value)
+            assertTrue("session" in store.values)
+
+            val opened = Url(browser.openedUrls.single())
+            val verifier = tokenRequests.single().form["code_verifier"]!!
+            assertEquals(opened.parameters["code_challenge"], Pkce(verifier).challenge)
+            assertEquals("login", opened.parameters["prompt"])
+        }
+
+    @Test
+    fun createAccountOpensTheRegistration() =
+        runTest {
+            val repository = repository()
+            redirectWithCode()
+
+            assertEquals(AuthResult.SUCCESS, repository.createAccount())
+
+            assertEquals("create", Url(browser.openedUrls.single()).parameters["prompt"])
+        }
+
+    @Test
+    fun aRedirectWithAnotherStateSendsNoTokenRequest() =
+        runTest {
+            val repository = repository()
+            redirectWithCode { "forged" }
+
+            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertTrue(tokenRequests.isEmpty())
+            assertEquals(SessionState.SignedOut, repository.session.value)
+        }
+
+    @Test
+    fun closingTheBrowserCancels() =
+        runTest {
+            val repository = repository()
+            browser.respond = { BrowserResult.Cancelled }
+
+            assertEquals(AuthResult.CANCELLED, repository.signIn())
+        }
+
+    @Test
+    fun aRefusedCodeFails() =
+        runTest {
+            val repository = repository()
+            redirectWithCode()
+            tokenAnswer = { TokenAnswer.Json("""{"error":"invalid_grant"}""", HttpStatusCode.BadRequest) }
+
+            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertEquals(SessionState.SignedOut, repository.session.value)
+        }
+
+    @Test
+    fun aValidTokenIsReturnedWithoutRefresh() =
+        runTest {
+            storeSession()
+
+            assertEquals("access-1", repository().validAccessToken())
+            assertTrue(requests.isEmpty())
+        }
+
+    @Test
+    fun concurrentCallersShareOneRefresh() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds + 30)
+            tokenAnswer = { TokenAnswer.Json(tokenJson(accessToken = "access-2", refreshToken = "refresh-2")) }
+            val repository = repository()
+
+            val tokens = List(3) { async { repository.validAccessToken() } }.awaitAll()
+
+            assertEquals(listOf("access-2", "access-2", "access-2"), tokens)
+            assertEquals(1, tokenRequests.size)
+            assertTrue(store.values.getValue("session").contains("refresh-2"))
+        }
+
+    @Test
+    fun aRejectedRefreshSignsOut() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds)
+            tokenAnswer = { TokenAnswer.Json("""{"error":"invalid_grant"}""", HttpStatusCode.BadRequest) }
+            val repository = repository()
+
+            assertNull(repository.validAccessToken())
+            assertEquals(SessionState.SignedOut, repository.session.value)
+            assertTrue(store.values.isEmpty())
+        }
+
+    @Test
+    fun anUnreachableServerKeepsTheSession() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds)
+            tokenAnswer = { TokenAnswer.Offline }
+            val repository = repository()
+
+            assertNull(repository.validAccessToken())
+            assertEquals(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com")), repository.session.value)
+            assertTrue("session" in store.values)
+        }
+
+    @Test
+    fun aRejectedTokenThatWasAlreadyReplacedNeedsNoRefresh() =
+        runTest {
+            storeSession()
+
+            assertEquals("access-1", repository().refreshAfterRejection("access-0"))
+            assertTrue(requests.isEmpty())
+        }
+
+    @Test
+    fun a401RefreshesTheCurrentToken() =
+        runTest {
+            storeSession()
+            tokenAnswer = { TokenAnswer.Json(tokenJson(accessToken = "access-2")) }
+
+            assertEquals("access-2", repository().refreshAfterRejection("access-1"))
+        }
+
+    @Test
+    fun signOutEndsTheSessionAtOnceAndRevokesTheToken() =
+        runTest {
+            storeSession()
+            val repository = repository()
+
+            repository.signOut()
+
+            assertEquals(SessionState.SignedOut, repository.session.value)
+            assertTrue(store.values.isEmpty())
+
+            // The revocation answers 503 in this test: the user is signed out anyway
+            assertEquals("refresh-1", revoked.await())
+        }
+
+    @Test
+    fun anIdTokenOfAnotherServerFailsTheSignIn() =
+        runTest {
+            val repository = repository()
+            redirectWithCode()
+            tokenAnswer = { TokenAnswer.Json(tokenJson(idToken = idToken(issuer = AppEnvironment.PROD.issuerUrl))) }
+
+            assertEquals(AuthResult.FAILED, repository.signIn())
+
+            assertEquals(SessionState.SignedOut, repository.session.value)
+        }
+
+    @Test
+    fun aSessionThatCannotBeStoredFailsTheSignInAndIsRevoked() =
+        runTest {
+            val repository = repository()
+            redirectWithCode()
+            store.failWrites = true
+
+            assertEquals(AuthResult.FAILED, repository.signIn())
+
+            assertEquals(SessionState.SignedOut, repository.session.value)
+            assertEquals("refresh-1", revoked.await())
+        }
+
+    @Test
+    fun aFailedWriteDuringARefreshKeepsTheSession() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds + 30)
+            tokenAnswer = { TokenAnswer.Json(tokenJson(accessToken = "access-2", refreshToken = "refresh-2")) }
+            val repository = repository()
+            store.failWrites = true
+
+            assertEquals("access-2", repository.validAccessToken())
+
+            assertEquals(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com")), repository.session.value)
+            assertTrue(store.values.getValue("session").contains("refresh-1"))
+        }
+
+    @Test
+    fun aTemporaryReadErrorKeepsTheStoredSessionForTheNextStart() =
+        runTest {
+            storeSession()
+            store.failReads = true
+
+            assertEquals(SessionState.SignedOut, repository().session.value)
+
+            assertTrue("session" in store.values)
+        }
+
+    @Test
+    fun anUnreachableServerKeepsATokenThatStillWorks() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds + 30)
+            tokenAnswer = { TokenAnswer.Offline }
+
+            assertEquals("access-1", repository().validAccessToken())
+        }
+
+    @Test
+    fun aRefreshWithoutANewRefreshTokenKeepsTheOldOne() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds)
+            tokenAnswer = { TokenAnswer.Json(tokenJson(accessToken = "access-2", refreshToken = null)) }
+
+            assertEquals("access-2", repository().validAccessToken())
+
+            assertTrue(store.values.getValue("session").contains("refresh-1"))
+        }
+
+    @Test
+    fun signOutDoesNotWaitForARunningRefresh() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds)
+            tokenGate = CompletableDeferred()
+            val repository = repository()
+            val token = async { repository.validAccessToken() }
+            runCurrent()
+
+            repository.signOut()
+
+            assertEquals(SessionState.SignedOut, repository.session.value)
+
+            tokenGate?.complete(Unit)
+
+            assertNull(token.await())
+            assertEquals(SessionState.SignedOut, repository.session.value)
+            assertTrue(store.values.isEmpty())
+        }
+
+    @Test
+    fun signOutWhileSignedOutSendsNothing() =
+        runTest {
+            val repository = repository()
+
+            repository.signOut()
+            runCurrent()
+
+            assertTrue(requests.isEmpty())
+        }
+}

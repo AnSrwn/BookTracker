@@ -10,7 +10,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         guard let flavor = Bundle.main.object(forInfoDictionaryKey: "BookTrackerFlavor") as? String else {
             fatalError("BookTrackerFlavor is missing in Info.plist; it comes from the build configuration")
         }
-        IosApp.shared.start(flavorId: flavor)
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        IosApp.shared.start(flavorId: flavor, versionName: version)
         return true
     }
 

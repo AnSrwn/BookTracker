@@ -30,3 +30,10 @@ data object AccountKey : AppNavKey
 
 @Serializable
 data object AboutKey : AppNavKey
+
+@Serializable
+data object WelcomeKey : AppNavKey
+
+/** Dev builds only. */
+@Serializable
+data object DeveloperKey : AppNavKey

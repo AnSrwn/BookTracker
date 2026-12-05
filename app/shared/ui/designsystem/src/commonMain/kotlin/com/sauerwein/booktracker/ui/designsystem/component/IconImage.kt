@@ -23,9 +23,12 @@ import com.sauerwein.booktracker.ui.designsystem.resources.ic_bookshelf_filled
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_check
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_chevron_right
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_clear
+import com.sauerwein.booktracker.ui.designsystem.resources.ic_developer
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_error
+import com.sauerwein.booktracker.ui.designsystem.resources.ic_info
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_scan
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_search
+import com.sauerwein.booktracker.ui.designsystem.resources.ic_sign_out
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.designsystem.theme.Sizes
 import org.jetbrains.compose.resources.DrawableResource
@@ -55,6 +58,9 @@ object IconSet {
     val AddBookSelected = IconToken(Res.drawable.ic_add_book_filled, "plus.circle.fill")
     val Account = IconToken(Res.drawable.ic_account_outlined, "person.crop.circle")
     val AccountSelected = IconToken(Res.drawable.ic_account, "person.crop.circle.fill")
+    val Info = IconToken(Res.drawable.ic_info, "info.circle")
+    val SignOut = IconToken(Res.drawable.ic_sign_out, "rectangle.portrait.and.arrow.right")
+    val Developer = IconToken(Res.drawable.ic_developer, "chevron.left.forwardslash.chevron.right")
 }
 
 enum class IconTone { DEFAULT, MUTED, PRIMARY, ERROR }

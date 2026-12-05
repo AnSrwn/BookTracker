@@ -1,19 +1,44 @@
 package com.sauerwein.booktracker.data.di
 
-import com.sauerwein.booktracker.data.config.AppEnvironment
-import com.sauerwein.booktracker.data.config.AppFlavor
+import com.sauerwein.booktracker.data.ApplicationScope
+import com.sauerwein.booktracker.data.platform.httpEngine
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.json.Json
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
-import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Singleton
+import kotlin.time.Clock
 
 @Module
 @Configuration
 @ComponentScan("com.sauerwein.booktracker.data")
 class DataModule {
     @Singleton
-    fun environment(
-        @Provided flavor: AppFlavor,
-    ): AppEnvironment = flavor.defaultEnvironment
+    fun applicationScope(): ApplicationScope = ApplicationScope(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+
+    @Singleton
+    fun clock(): Clock = Clock.System
+
+    /**
+     * For Keycloak only, without an `Authorization` header: its endpoints know the app by its client
+     * id. The API needs its own client with `installBearerAuth`; on this one, a refresh would wait for
+     * itself forever.
+     */
+    @Singleton
+    fun httpClient(): HttpClient =
+        HttpClient(httpEngine) {
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 20_000
+            }
+        }
 }

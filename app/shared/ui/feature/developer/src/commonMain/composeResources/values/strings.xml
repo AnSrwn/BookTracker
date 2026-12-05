@@ -1,0 +1,13 @@
+<resources>
+    <string name="developer_title">Developer</string>
+    <string name="developer_server">Server</string>
+    <string name="developer_server_dev">Development</string>
+    <string name="developer_server_prod">Production</string>
+    <string name="developer_in_use">In use</string>
+    <string name="developer_body">Switching the server signs you out, if you are signed in, and deletes the data saved on this device.</string>
+    <string name="developer_confirm_title">Switch the server?</string>
+    <string name="developer_confirm_text">If you are signed in, you will be signed out. The data saved on this device is deleted.</string>
+    <string name="developer_confirm">Switch</string>
+    <string name="developer_switching">Switching</string>
+    <string name="developer_cancel">Cancel</string>
+</resources>

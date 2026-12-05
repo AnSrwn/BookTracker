@@ -1,0 +1,13 @@
+<resources>
+    <string name="developer_title">Entwickler</string>
+    <string name="developer_server">Server</string>
+    <string name="developer_server_dev">Entwicklung</string>
+    <string name="developer_server_prod">Produktion</string>
+    <string name="developer_in_use">Aktiv</string>
+    <string name="developer_body">Wenn du den Server wechselst, wirst du abgemeldet, falls du angemeldet bist, und die Daten auf diesem Gerät werden gelöscht.</string>
+    <string name="developer_confirm_title">Server wechseln?</string>
+    <string name="developer_confirm_text">Falls du angemeldet bist, wirst du abgemeldet. Die Daten auf diesem Gerät werden gelöscht.</string>
+    <string name="developer_confirm">Wechseln</string>
+    <string name="developer_switching">Wird gewechselt</string>
+    <string name="developer_cancel">Abbrechen</string>
+</resources>

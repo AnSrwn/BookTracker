@@ -13,24 +13,23 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.sauerwein.booktracker.ui.navigation.AppNavKey
-import com.sauerwein.booktracker.ui.navigation.AppTab
 import com.sauerwein.booktracker.ui.navigation.Navigator
 import com.sauerwein.booktracker.ui.navigation.appNavSavedStateConfiguration
 import org.koin.compose.koinInject
 
-class TabState internal constructor(
+class StackState internal constructor(
     val backStack: NavBackStack<NavKey>,
     val navigator: Navigator,
     internal val entries: List<NavEntry<NavKey>>,
 )
 
 /**
- * Keep the result in composition while the tab lives, also while another tab is shown: Navigation 3
- * clears the tab's ViewModels and saved state when its entries leave composition.
+ * Keep the result in composition while the stack lives, also while another tab is shown: Navigation 3
+ * clears the stack's ViewModels and saved state when its entries leave composition.
  */
 @Composable
-fun rememberTabState(tab: AppTab): TabState {
-    val backStack = rememberNavBackStack(appNavSavedStateConfiguration, tab.rootKey)
+fun rememberStackState(rootKey: AppNavKey): StackState {
+    val backStack = rememberNavBackStack(appNavSavedStateConfiguration, rootKey)
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
     val destinations = koinInject<ScreenDestinations>().all
     val entries =
@@ -46,12 +45,12 @@ fun rememberTabState(tab: AppTab): TabState {
                     destinations.forEach { it.registerIn(this, navigator) }
                 },
         )
-    return TabState(backStack, navigator, entries)
+    return StackState(backStack, navigator, entries)
 }
 
 @Composable
-fun TabContent(
-    state: TabState,
+fun StackContent(
+    state: StackState,
     modifier: Modifier = Modifier,
 ) {
     NavDisplay(
@@ -69,7 +68,7 @@ private class BackStackNavigator(
     }
 
     override fun goBack() {
-        // The root of a tab stays; leaving a tab is the job of the tab bar
+        // The root stays; leaving a tab is the job of the tab bar, leaving the welcome flow takes a sign-in
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 }

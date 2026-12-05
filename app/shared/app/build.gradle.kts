@@ -24,6 +24,8 @@ kotlin {
             implementation(projects.shared.ui.feature.bookshelf)
             implementation(projects.shared.ui.feature.addbook)
             implementation(projects.shared.ui.feature.account)
+            implementation(projects.shared.ui.feature.welcome)
+            implementation(projects.shared.ui.feature.developer)
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.koin.compose)

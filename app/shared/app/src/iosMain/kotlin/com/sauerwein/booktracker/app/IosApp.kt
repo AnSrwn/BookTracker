@@ -9,15 +9,56 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import com.sauerwein.booktracker.app.di.initKoin
+import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
+import com.sauerwein.booktracker.data.platform.IosAuthBrowser
+import com.sauerwein.booktracker.data.platform.IosSecureStore
+import com.sauerwein.booktracker.data.platform.IosSettingsStore
+import com.sauerwein.booktracker.data.platform.PlatformServices
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.navigation.AppTab
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.koin.mp.KoinPlatform
 import platform.UIKit.UIViewController
 
 /** Entry point for Swift (`IosApp.shared`). The native tab bar holds one of its view controllers per tab. */
 object IosApp {
-    /** Call once from the AppDelegate. */
-    fun start(flavorId: String) = initKoin(flavorId)
+    /** Call once from the AppDelegate. [versionName] is `CFBundleShortVersionString`. */
+    fun start(
+        flavorId: String,
+        versionName: String,
+    ) = initKoin(
+        flavorId = flavorId,
+        versionName = versionName,
+        platform = PlatformServices(IosSecureStore(), IosSettingsStore(), IosAuthBrowser()),
+    )
+
+    /**
+     * Calls [onChange] on the main thread with true when someone signs in and false when no one is
+     * signed in, first once the stored session is read. Swift shows the welcome flow or the tabs.
+     */
+    fun observeSignedIn(onChange: (Boolean) -> Unit): Subscription {
+        val session = KoinPlatform.getKoin().get<ObserveSessionUseCase>()()
+
+        val job =
+            MainScope().launch {
+                session
+                    .filter { it != SessionState.Loading }
+                    .map { it is SessionState.SignedIn }
+                    .distinctUntilChanged()
+                    .collect { onChange(it) }
+            }
+
+        return Subscription(job)
+    }
+
+    fun welcomeViewController(): UIViewController = ComposeUIViewController { BookTrackerTheme { WelcomeContent() } }
 
     fun bookshelfViewController(): UIViewController = tabViewController(AppTab.BOOKSHELF)
 
@@ -30,9 +71,15 @@ object IosApp {
             BookTrackerTheme {
                 // Each tab is its own Compose root that stays alive, so its state lives as long as the tab
                 Box(Modifier.fillMaxSize()) {
-                    TabContent(rememberTabState(tab))
+                    StackContent(rememberStackState(tab.rootKey))
                     GlobalSnackbarHost(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
                 }
             }
         }
+}
+
+class Subscription internal constructor(
+    private val job: Job,
+) {
+    fun cancel() = job.cancel()
 }

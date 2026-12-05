@@ -22,9 +22,17 @@
   "duplicateEmailsAllowed": false,
   "bruteForceProtected": true,
   "permanentLockout": false,
-  "accessTokenLifespan": 300,
+  "accessTokenLifespan": 1800,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "offlineSessionMaxLifespanEnabled": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "de"
+  ],
+  "defaultLocale": "en",
   "roles": {
     "realm": [
       {
@@ -77,6 +85,7 @@
       "fullScopeAllowed": true,
       "redirectUris": [
         "booktracker://auth/callback",
+        "booktracker-dev://auth/callback",
         "${BOOKTRACKER_DEV_API_URL}/swagger-ui/oauth2-redirect.html"
       ],
       "webOrigins": [
