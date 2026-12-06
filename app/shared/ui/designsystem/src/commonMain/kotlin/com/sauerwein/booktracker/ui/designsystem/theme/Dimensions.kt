@@ -41,6 +41,9 @@ object Sizes {
     val progressScreen = 56.dp
     val illustrationSmall = 144.dp
     val illustrationLarge = 184.dp
+    val avatar = 64.dp
+    val leafSprigSmall = 140.dp
+    val leafSprigLarge = 170.dp
     val border = 1.dp
     val borderStrong = 2.dp
 }

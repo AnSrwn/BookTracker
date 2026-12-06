@@ -1,7 +1,9 @@
 <resources>
     <string name="account_title">Account</string>
-    <string name="account_body">Sign-in comes with the auth step.</string>
-    <string name="account_about">About the app</string>
+    <string name="account_about">About BookTracker</string>
+    <string name="account_developer">Developer</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_version">Version %1$s</string>
     <string name="about_title">About</string>
     <string name="about_body">BookTracker for Android and iOS.</string>
 </resources>

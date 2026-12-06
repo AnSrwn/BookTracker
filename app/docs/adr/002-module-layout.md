@@ -5,7 +5,7 @@
 
 | Module | Content | Depends on |
 |---|---|---|
-| `shared/core` | Domain: models, use cases, repository interfaces. Pure Kotlin | – |
+| `shared/core` | Domain: models, use cases, repository interfaces. Pure Kotlin with coroutines and Koin annotations | – |
 | `shared/data` | Backend API, auth, local database, repository implementations | `core` |
 | `shared/ui/navigation` | Navigation 3 keys and tabs, no UI | – |
 | `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination` | `ui/navigation`, `ui/designsystem` |

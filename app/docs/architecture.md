@@ -5,7 +5,7 @@
 ## Overview
 
 - **One UI for both platforms.** Screens and navigation are Compose Multiplatform code in `shared/`. Only the shells differ: a native `UITabBarController` on iOS (Liquid Glass on iOS 26+), a Material 3 navigation bar on Android ([ADR-001](adr/001-native-ios-tab-bar.md)).
-- **Three tabs**, each with its own back stack: Bookshelf (your books), Add book (search, scan, add manually), Account.
+- **Three tabs**, each with its own back stack: Bookshelf (your books), Add book (search, scan, add manually), Account. Before that, a welcome screen to sign in or create an account.
 - **Local-first.** The UI reads only from the local database; the backend syncs into it ([ADR-004](adr/004-local-first.md)).
 - **Minimum versions:** iOS 17 and Android 14 (API 34), the versions from 2023.
 
@@ -16,10 +16,10 @@
 | Navigation | Navigation 3 (JetBrains multiplatform build) |
 | State | Jetpack ViewModel, own `ScreenViewModel` ([ADR-003](adr/003-screen-pattern.md)) |
 | Dependency injection | Koin Annotations, compiled and checked at build time by the Koin Compiler Plugin ([ADR-007](adr/007-koin-annotations.md)) |
-| Network | Ktor, DTOs written by hand (comes with the first feature) |
+| Network | Ktor (OkHttp engine on Android, Darwin on iOS), DTOs written by hand |
 | Local database | Room (comes with the bookshelf feature) |
 | Images | Coil 3 (comes with the bookshelf feature) |
-| Login | own Authorization Code + PKCE code ([ADR-005](adr/005-own-oidc-code.md)) |
+| Login | own Authorization Code + PKCE code, Auth Tab and `ASWebAuthenticationSession` ([ADR-005](adr/005-own-oidc-code.md), [ADR-009](adr/009-sessions.md)) |
 | Tests | unit tests only |
 | Build | Gradle with convention plugins, XcodeGen for the iOS project |
 
@@ -35,9 +35,11 @@ flowchart TD
     app --> data
     subgraph ui["shared/ui"]
         subgraph features["feature"]
+            welcome
             bookshelf
             addbook
             account
+            developer
         end
         common["common<br/>ScreenViewModel, ScreenHost, ScreenDestination"]
         designsystem["designsystem<br/>theme, components, icons"]
@@ -55,7 +57,7 @@ flowchart TD
 Three layers, `core`, `data` and `ui`, plus the umbrella `app` ([ADR-002](adr/002-module-layout.md)):
 
 - `ui` → `core`, `data` → `core`. `ui` never sees `data`; only `app` knows every module.
-- `core` is pure Kotlin. Use cases and repository interfaces live here; `data` implements the interfaces. Gradle enforces this: the `core` convention plugin adds no Compose, Ktor or Room.
+- `core` is pure Kotlin with coroutines and Koin annotations (its use cases are `@Factory`). Use cases and repository interfaces live here; `data` implements the interfaces. Gradle enforces this: `core` gets no Compose, Ktor or Room.
 - Features never depend on each other. They navigate through the keys in `ui/navigation`.
 - Konsist tests (`ArchitectureTest` in `shared/app`) check the imports: no feature imports another feature, nothing under `ui` imports `data`, `core` imports no other layer.
 - ViewModels call use cases, never `data` directly.
@@ -88,12 +90,42 @@ flowchart LR
 - Classes carry their lifetime (`@Singleton`, `@Factory`, `@KoinViewModel`) and get their dependencies through the constructor.
 - Each Gradle module with definitions has one root module in its `.di` package, e.g. `…ui.feature.addbook.di.AddBookModule`, tagged `@Module @Configuration @ComponentScan`.
 - `shared/app/.../app/di/AppKoin.kt` holds `@KoinApplication` and `initKoin`, which Android and iOS call once. The Compiler Plugin finds all root modules and checks the whole graph when `shared/app` compiles.
-- The build flavor is declared at start (`koin.declare`) and received with `@Provided`.
+- Values known only at start are declared in `initKoin` (`koin.declare`) and received with `@Provided`: the build flavor, the app version, and the platform services (`SecureStore`, `SettingsStore`). Each platform builds the services first, since they need its own objects (Android's context): `AndroidApp.start` and `IosApp.start`.
+
+## Login
+
+```mermaid
+sequenceDiagram
+    participant V as Any ViewModel
+    participant C as SignInController (ui/common)
+    participant H as SignInBrowserHost (app shell)
+    participant R as KeycloakAuthRepository
+    participant K as Keycloak
+    V->>C: signIn(SIGN_IN or CREATE_ACCOUNT)
+    C->>R: startSignIn(kind)
+    R-->>C: authorize URL (PKCE S256, state, prompt=login or create)
+    C->>H: request to show
+    H->>K: Auth Tab / ASWebAuthenticationSession
+    K-->>H: redirect booktracker(-dev)://auth/callback?code&state&iss
+    H-->>C: redirect URI (or cancelled / failed)
+    C->>R: finishSignIn(redirect)
+    R->>R: check state and iss
+    R->>K: POST token (code + verifier)
+    K-->>R: access, offline refresh and ID token
+    R->>R: store in Keychain / Keystore, session = SignedIn
+```
+
+- Data only builds the login URL and checks the redirect; showing the page is UI. `SignInController` is app-wide like `SnackbarController`, so any screen can start a login (later also a guest's login sheet), and the login survives an Android rotation. It runs in the caller's coroutine, so it ends when the calling screen goes away. One login runs at a time. iOS has several Compose roots, each with a host; the first one to claim the request opens the sheet.
+- Android: Auth Tab through `rememberLauncherForActivityResult`, so the result arrives after the activity is recreated. Browsers without Auth Tab show a Custom Tab; its redirect goes to `AuthRedirectActivity`, which hands it to `MainActivity` as a new intent for the host. The host takes such intents only in the Custom Tab case.
+- `AuthRepository` (in `core`) publishes the session: `Loading` until the stored session is read, then `SignedOut` or `SignedIn(account)`. Name and email come from the ID token.
+- The app shell watches the session. Signed out, it shows the welcome flow (`WelcomeKey` stack with its own message host); signed in, the tabs. Each sign-in builds new tabs, so nothing of the last user stays. Android switches in `AndroidAppRoot`, iOS in `SceneDelegate` (`IosApp.observeSignedIn`), which swaps the window's root between the welcome view controller and a new `MainTabBarController`.
+- Later API calls get the access token through the Ktor plugin `installBearerAuth`, which refreshes once after a 401 and retries once.
+- Session lifetime, refresh and sign out: [ADR-009](adr/009-sessions.md).
 
 ## Navigation
 
 - One back stack per tab (`NavBackStack`, saved through `appNavSavedStateConfiguration`; iOS needs the explicit serializers).
-- `rememberTabState` (`shared/app/.../Tabs.kt`) holds a tab's back stack and its decorated entries (`rememberDecoratedNavEntries`). It must stay in composition as long as the tab lives: Navigation 3 clears the entries' ViewModels and saved state when they leave composition. `TabContent` shows the top of the stack with `NavDisplay`.
+- `rememberStackState(rootKey)` (`shared/app/.../NavStack.kt`) holds a back stack and its decorated entries (`rememberDecoratedNavEntries`), for a tab or for the welcome flow. It must stay in composition as long as the stack lives: Navigation 3 clears the entries' ViewModels and saved state when they leave composition. `StackContent` shows the top of the stack with `NavDisplay`.
 - Android: `AndroidAppRoot` keeps the state of all three tabs and the selected tab; only the selected tab is shown. Back on the root of another tab returns to the bookshelf.
 - iOS: `MainTabBarController` (Swift) holds three `ComposeUIViewController`s from `IosApp`. Each is its own Compose root with its own tab state. The swipe from the left edge goes back.
 - iOS needs `CADisableMinimumFrameDurationOnPhone` in the Info.plist (set in `ios/project.yml`); without it Compose aborts the app after launch.
@@ -101,7 +133,7 @@ flowchart LR
 
 ## Environments and variants
 
-Four variants on both platforms, the dev app installs next to the prod app ([ADR-006](adr/006-build-variants.md)). `AppFlavor` (which app) and `AppEnvironment` (which backend) in `shared/data` hold the URLs, the client id and the redirect schemes. Android passes `BuildConfig.FLAVOR`, iOS the `BookTrackerFlavor` value from its build configuration.
+Four variants on both platforms, the dev app installs next to the prod app ([ADR-006](adr/006-build-variants.md)). The dev app has a Developer screen (on the welcome screen and in Account) to switch between the dev and prod server; the choice is stored, and switching signs out first. `AppFlavor` (which app) and `AppEnvironment` (which backend) in `shared/data` hold the URLs, the client id and the redirect schemes. Android passes `BuildConfig.FLAVOR`, iOS the `BookTrackerFlavor` value from its build configuration.
 
 ## Strings
 

@@ -18,9 +18,12 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            // Must match AppFlavor.redirectScheme
+            manifestPlaceholders["authRedirectScheme"] = "booktracker-dev"
         }
         create("prod") {
             dimension = "environment"
+            manifestPlaceholders["authRedirectScheme"] = "booktracker"
         }
     }
 

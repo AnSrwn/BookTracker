@@ -1,0 +1,11 @@
+<resources>
+    <string name="welcome_title">BookTracker</string>
+    <string name="welcome_tagline">Scan a barcode or search to add your books.</string>
+    <string name="welcome_sign_in">Sign in</string>
+    <string name="welcome_signing_in">Signing in</string>
+    <string name="welcome_create_account">Create account</string>
+    <string name="welcome_creating_account">Creating account</string>
+    <string name="welcome_developer">Developer</string>
+    <string name="welcome_sign_in_failed">Sign-in did not work. Check your connection and try again.</string>
+    <string name="welcome_confirm_email_hint">Created an account? Confirm your email, then sign in.</string>
+</resources>
