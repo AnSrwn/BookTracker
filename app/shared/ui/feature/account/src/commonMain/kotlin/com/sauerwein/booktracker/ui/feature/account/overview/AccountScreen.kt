@@ -62,9 +62,15 @@ internal fun AccountScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         InitialsAvatar(initials = account.initials)
+                        // An email in the title font breaks at its dots, so without a name it stays body text on one line
                         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                            TitleText(text = account.name ?: account.email)
-                            if (account.name != null) BodyText(text = account.email, tone = TextTone.MUTED)
+                            val name = account.name
+                            if (name != null) {
+                                TitleText(text = name)
+                                BodyText(text = account.email, tone = TextTone.MUTED, maxLines = 1)
+                            } else {
+                                BodyText(text = account.email, maxLines = 1)
+                            }
                         }
                     }
                 }
@@ -114,7 +120,7 @@ private fun AccountScreenPreview() = ScreenPreview { AccountScreen(previewState,
 @ThemePreviews
 @Composable
 private fun AccountScreenWithoutNamePreview() =
-    ScreenPreview { AccountScreen(previewState.copy(account = Account(name = null, email = "jamie@example.com")), onEvent = {}) }
+    ScreenPreview { AccountScreen(previewState.copy(account = Account(name = null, email = "jamie.reader@example.com")), onEvent = {}) }
 
 @ThemePreviews
 @Composable

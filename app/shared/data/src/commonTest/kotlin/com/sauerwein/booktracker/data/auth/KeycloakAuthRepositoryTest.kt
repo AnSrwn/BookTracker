@@ -3,11 +3,12 @@ package com.sauerwein.booktracker.data.auth
 import com.sauerwein.booktracker.core.auth.Account
 import com.sauerwein.booktracker.core.auth.AuthResult
 import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.SignInRequest
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.AppFlavor
 import com.sauerwein.booktracker.data.config.CurrentEnvironment
-import com.sauerwein.booktracker.data.platform.BrowserResult
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
@@ -31,7 +32,6 @@ import kotlin.test.assertTrue
 
 class KeycloakAuthRepositoryTest {
     private val store = FakeSecureStore()
-    private val browser = FakeAuthBrowser()
     private val clock = FixedClock()
     private val requests = mutableListOf<HttpRequestData>()
     private var tokenAnswer: () -> TokenAnswer = { TokenAnswer.Json(tokenJson()) }
@@ -78,7 +78,6 @@ class KeycloakAuthRepositoryTest {
             clock = clock,
             flavor = AppFlavor.DEV,
             store = store,
-            browser = browser,
         ).also { runCurrent() }
 
     private fun storeSession(
@@ -90,13 +89,13 @@ class KeycloakAuthRepositoryTest {
         store.values["session"] = Json.encodeToString(session)
     }
 
-    /** Redirects back with the state of the request, like Keycloak after a successful login. */
-    private fun redirectWithCode(state: (Url) -> String? = { it.parameters["state"] }) {
-        browser.respond = { url ->
-            val issuer = AppEnvironment.DEV.issuerUrl
-            BrowserResult.Redirect("booktracker-dev://auth/callback?code=abc&state=${state(Url(url))}&iss=$issuer")
-        }
-    }
+    /** The redirect Keycloak sends after a successful login, with the state of [request]. */
+    private fun redirectFor(
+        request: SignInRequest,
+        state: (Url) -> String? = { it.parameters["state"] },
+    ): String = "booktracker-dev://auth/callback?code=abc&state=${state(Url(request.url))}&iss=${AppEnvironment.DEV.issuerUrl}"
+
+    private suspend fun KeycloakAuthRepository.signInWithCode(): AuthResult = finishSignIn(redirectFor(startSignIn(SignInKind.SIGN_IN)))
 
     @Test
     fun withNothingStoredTheUserIsSignedOut() =
@@ -126,14 +125,15 @@ class KeycloakAuthRepositoryTest {
     fun signInExchangesTheCodeWithTheMatchingVerifierAndStoresTheSession() =
         runTest {
             val repository = repository()
-            redirectWithCode()
+            val request = repository.startSignIn(SignInKind.SIGN_IN)
 
-            assertEquals(AuthResult.SUCCESS, repository.signIn())
+            assertEquals(AuthResult.SUCCESS, repository.finishSignIn(redirectFor(request)))
 
             assertEquals(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com")), repository.session.value)
             assertTrue("session" in store.values)
 
-            val opened = Url(browser.openedUrls.single())
+            assertEquals("booktracker-dev", request.redirectScheme)
+            val opened = Url(request.url)
             val verifier = tokenRequests.single().form["code_verifier"]!!
             assertEquals(opened.parameters["code_challenge"], Pkce(verifier).challenge)
             assertEquals("login", opened.parameters["prompt"])
@@ -142,42 +142,60 @@ class KeycloakAuthRepositoryTest {
     @Test
     fun createAccountOpensTheRegistration() =
         runTest {
-            val repository = repository()
-            redirectWithCode()
+            val request = repository().startSignIn(SignInKind.CREATE_ACCOUNT)
 
-            assertEquals(AuthResult.SUCCESS, repository.createAccount())
-
-            assertEquals("create", Url(browser.openedUrls.single()).parameters["prompt"])
+            assertEquals("create", Url(request.url).parameters["prompt"])
         }
 
     @Test
     fun aRedirectWithAnotherStateSendsNoTokenRequest() =
         runTest {
             val repository = repository()
-            redirectWithCode { "forged" }
+            val request = repository.startSignIn(SignInKind.SIGN_IN)
 
-            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertEquals(AuthResult.FAILED, repository.finishSignIn(redirectFor(request) { "forged" }))
             assertTrue(tokenRequests.isEmpty())
             assertEquals(SessionState.SignedOut, repository.session.value)
         }
 
     @Test
-    fun closingTheBrowserCancels() =
+    fun aRedirectWithoutAStartedLoginFails() =
+        runTest {
+            val redirect = "booktracker-dev://auth/callback?code=abc&state=abc&iss=${AppEnvironment.DEV.issuerUrl}"
+
+            assertEquals(AuthResult.FAILED, repository().finishSignIn(redirect))
+            assertTrue(tokenRequests.isEmpty())
+        }
+
+    @Test
+    fun aRedirectWorksOnlyOnce() =
         runTest {
             val repository = repository()
-            browser.respond = { BrowserResult.Cancelled }
+            val redirect = redirectFor(repository.startSignIn(SignInKind.SIGN_IN))
+            assertEquals(AuthResult.SUCCESS, repository.finishSignIn(redirect))
 
-            assertEquals(AuthResult.CANCELLED, repository.signIn())
+            assertEquals(AuthResult.FAILED, repository.finishSignIn(redirect))
+            assertEquals(1, tokenRequests.size)
+        }
+
+    @Test
+    fun aNewerLoginMakesTheOlderRedirectFail() =
+        runTest {
+            val repository = repository()
+            val older = repository.startSignIn(SignInKind.SIGN_IN)
+            repository.startSignIn(SignInKind.SIGN_IN)
+
+            assertEquals(AuthResult.FAILED, repository.finishSignIn(redirectFor(older)))
+            assertTrue(tokenRequests.isEmpty())
         }
 
     @Test
     fun aRefusedCodeFails() =
         runTest {
             val repository = repository()
-            redirectWithCode()
             tokenAnswer = { TokenAnswer.Json("""{"error":"invalid_grant"}""", HttpStatusCode.BadRequest) }
 
-            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertEquals(AuthResult.FAILED, repository.signInWithCode())
             assertEquals(SessionState.SignedOut, repository.session.value)
         }
 
@@ -265,10 +283,9 @@ class KeycloakAuthRepositoryTest {
     fun anIdTokenOfAnotherServerFailsTheSignIn() =
         runTest {
             val repository = repository()
-            redirectWithCode()
             tokenAnswer = { TokenAnswer.Json(tokenJson(idToken = idToken(issuer = AppEnvironment.PROD.issuerUrl))) }
 
-            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertEquals(AuthResult.FAILED, repository.signInWithCode())
 
             assertEquals(SessionState.SignedOut, repository.session.value)
         }
@@ -277,10 +294,9 @@ class KeycloakAuthRepositoryTest {
     fun aSessionThatCannotBeStoredFailsTheSignInAndIsRevoked() =
         runTest {
             val repository = repository()
-            redirectWithCode()
             store.failWrites = true
 
-            assertEquals(AuthResult.FAILED, repository.signIn())
+            assertEquals(AuthResult.FAILED, repository.signInWithCode())
 
             assertEquals(SessionState.SignedOut, repository.session.value)
             assertEquals("refresh-1", revoked.await())

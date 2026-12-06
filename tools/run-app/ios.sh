@@ -14,9 +14,10 @@ derived="$root/app/build/ios-derived"
 
 command -v xcodegen >/dev/null || { echo "xcodegen is missing: brew install xcodegen" >&2; exit 1; }
 (cd "$root/app/ios" && xcodegen --quiet)
+# Signed locally ("-"): without signing the app has no application-identifier and the Keychain refuses it
 xcodebuild -project "$root/app/ios/BookTracker.xcodeproj" -scheme "BookTracker-$flavor" \
     -configuration "$flavor-Debug" -destination "generic/platform=iOS Simulator" \
-    -derivedDataPath "$derived" -quiet CODE_SIGNING_ALLOWED=NO build
+    -derivedDataPath "$derived" -quiet CODE_SIGN_IDENTITY=- build
 
 if [ -z "$device" ]; then
     device="$(xcrun simctl list devices available -j |

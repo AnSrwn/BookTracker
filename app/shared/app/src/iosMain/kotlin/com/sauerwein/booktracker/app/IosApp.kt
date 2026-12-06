@@ -11,11 +11,11 @@ import androidx.compose.ui.window.ComposeUIViewController
 import com.sauerwein.booktracker.app.di.initKoin
 import com.sauerwein.booktracker.core.auth.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
-import com.sauerwein.booktracker.data.platform.IosAuthBrowser
 import com.sauerwein.booktracker.data.platform.IosSecureStore
 import com.sauerwein.booktracker.data.platform.IosSettingsStore
 import com.sauerwein.booktracker.data.platform.PlatformServices
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
+import com.sauerwein.booktracker.ui.common.signin.SignInBrowserHost
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.navigation.AppTab
 import kotlinx.coroutines.Job
@@ -36,7 +36,7 @@ object IosApp {
     ) = initKoin(
         flavorId = flavorId,
         versionName = versionName,
-        platform = PlatformServices(IosSecureStore(), IosSettingsStore(), IosAuthBrowser()),
+        platform = PlatformServices(IosSecureStore(), IosSettingsStore()),
     )
 
     /**
@@ -58,7 +58,13 @@ object IosApp {
         return Subscription(job)
     }
 
-    fun welcomeViewController(): UIViewController = ComposeUIViewController { BookTrackerTheme { WelcomeContent() } }
+    fun welcomeViewController(): UIViewController =
+        ComposeUIViewController {
+            BookTrackerTheme {
+                WelcomeContent()
+                SignInBrowserHost()
+            }
+        }
 
     fun bookshelfViewController(): UIViewController = tabViewController(AppTab.BOOKSHELF)
 
@@ -74,6 +80,7 @@ object IosApp {
                     StackContent(rememberStackState(tab.rootKey))
                     GlobalSnackbarHost(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
                 }
+                SignInBrowserHost()
             }
         }
 }

@@ -3,7 +3,6 @@ package com.sauerwein.booktracker.android
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import com.sauerwein.booktracker.app.AndroidApp
 
 /**
  * Receives the sign-in redirect when the browser has no Auth Tab and shows a Custom Tab instead.
@@ -12,11 +11,12 @@ import com.sauerwein.booktracker.app.AndroidApp
 class AuthRedirectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        intent.data?.let(AndroidApp::onAuthRedirect)
 
-        // Closes the Custom Tab, which sits above the main activity in the same task
+        // Closes the Custom Tab, which sits above the main activity in the same task. The main
+        // activity gets the redirect as a new intent and passes it to the login browser host.
         val backToApp =
             Intent(this, MainActivity::class.java)
+                .setData(intent.data)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         startActivity(backToApp)
 

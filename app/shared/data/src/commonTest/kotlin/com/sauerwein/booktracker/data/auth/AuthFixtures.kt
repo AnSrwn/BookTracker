@@ -1,8 +1,6 @@
 package com.sauerwein.booktracker.data.auth
 
 import com.sauerwein.booktracker.data.config.AppEnvironment
-import com.sauerwein.booktracker.data.platform.AuthBrowser
-import com.sauerwein.booktracker.data.platform.BrowserResult
 import com.sauerwein.booktracker.data.platform.SecureStore
 import com.sauerwein.booktracker.data.platform.SettingsStore
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -54,22 +52,6 @@ internal class FakeSettingsStore : SettingsStore {
         value: String,
     ) {
         values[key] = value
-    }
-}
-
-/** Answers each [open] with what [respond] returns for the authorization URL. */
-internal class FakeAuthBrowser(
-    var respond: (url: String) -> BrowserResult = { BrowserResult.Cancelled },
-) : AuthBrowser {
-    val openedUrls = mutableListOf<String>()
-
-    override suspend fun open(
-        url: String,
-        redirectScheme: String,
-    ): BrowserResult {
-        openedUrls += url
-
-        return respond(url)
     }
 }
 

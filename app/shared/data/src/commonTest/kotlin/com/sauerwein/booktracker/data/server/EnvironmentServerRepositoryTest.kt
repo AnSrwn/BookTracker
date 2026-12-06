@@ -3,6 +3,8 @@ package com.sauerwein.booktracker.data.server
 import com.sauerwein.booktracker.core.auth.AuthRepository
 import com.sauerwein.booktracker.core.auth.AuthResult
 import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.SignInRequest
 import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.auth.FakeSettingsStore
@@ -27,9 +29,9 @@ class EnvironmentServerRepositoryTest {
         object : AuthRepository {
             override val session: StateFlow<SessionState> = MutableStateFlow(SessionState.SignedOut)
 
-            override suspend fun signIn() = AuthResult.SUCCESS
+            override suspend fun startSignIn(kind: SignInKind) = SignInRequest("https://keycloak.example/auth", "booktracker-dev")
 
-            override suspend fun createAccount() = AuthResult.SUCCESS
+            override suspend fun finishSignIn(redirectUri: String) = AuthResult.SUCCESS
 
             override suspend fun signOut() {
                 events += "signed out while on ${environment.value.server}"

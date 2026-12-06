@@ -25,9 +25,9 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | Module | Put here | Never here |
 |---|---|---|
 | `shared/core` | Models, use cases (`@Factory`), repository interfaces. Pure Kotlin with coroutines and Koin annotations | Compose, Ktor, Room, platform code |
-| `shared/data` | Backend API (Ktor), auth (`data.auth`), platform services (`data.platform`: secure store, settings, auth browser), Room database, repository implementations, `AppFlavor`/`AppEnvironment` | UI |
+| `shared/data` | Backend API (Ktor), auth (`data.auth`: login URL, redirect check, tokens), platform services (`data.platform`: secure store, settings), Room database, repository implementations, `AppFlavor`/`AppEnvironment` | UI, showing pages (browser, activities, windows; Konsist checks it) |
 | `shared/ui/navigation` | One `@Serializable` key per screen in `AppNavKey.kt`, tabs | UI, logic |
-| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`. May use `designsystem` | Look, feature code |
+| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`, login (`ui.common.signin`: `SignInController`, `SignInBrowserHost`). May use `designsystem` | Look, feature code |
 | `shared/ui/designsystem` | Theme tokens, fonts, components, icons ([ADR-008](docs/adr/008-own-design-system.md)) | Feature logic |
 | `shared/ui/feature/<feature>` | Screens, ViewModels, destinations, strings of one feature: a tab (`bookshelf`, `addbook`, `account`) or a flow (`welcome`, `developer`) | Code of another feature, `data` |
 | `shared/app` | Koin start (`app/di/AppKoin.kt`), welcome and tab roots, entry points `AndroidApp` and `IosApp` | Feature code |
@@ -38,7 +38,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 - Features never depend on each other. To open a screen of another tab's feature, navigate to its key.
 - Konsist tests in `shared/app/src/androidHostTest/.../ArchitectureTest.kt` enforce these import rules. Add a rule there when you add one here.
 - ViewModels call use cases from `core`, never `data` directly.
-- One class per use case, like the backend: `@Factory class XUseCase` with an `operator fun invoke`, in its own file `XUseCase.kt` in `core.<area>.usecases` (e.g. `core.auth.usecases.SignInUseCase`). Konsist checks it.
+- One class per use case, like the backend: `@Factory class XUseCase` with an `operator fun invoke`, in its own file `XUseCase.kt` in `core.<area>.usecases` (e.g. `core.auth.usecases.SignOutUseCase`). Konsist checks it.
 - A new feature module: add it to `settings.gradle.kts`, as a dependency of `shared/app`, and give it `di/<Feature>Module.kt`. Koin finds its module, destinations and ViewModels on its own. Without the `shared/app` dependency iOS never sees it.
 - Package = module path: `shared/ui/feature/bookshelf` is `com.sauerwein.booktracker.ui.feature.bookshelf`.
 
@@ -70,7 +70,7 @@ Rules:
 
 Follow [ADR-008](docs/adr/008-own-design-system.md). Everything a screen draws comes from `shared/ui/designsystem`:
 
-- Components from `ui.designsystem.component`: text roles (`TitleText`, `BodyText`, `CaptionText` …), `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `InlineButton`, `IconActionButton`, `InputField`, `SearchField`, `ScreenScaffold`, `ScreenTopBar`, `ContentCard`, `ListGroup`/`ListRow`, `StatusBadge`, `MessageState`, `LoadingState`, `ProgressIndicator`, `ConfirmDialog`, `SpotIllustration`, icons from `IconSet`.
+- Components from `ui.designsystem.component`: text roles (`TitleText`, `BodyText`, `CaptionText` …), `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `InlineButton`, `IconActionButton`, `InputField`, `SearchField`, `ScreenScaffold`, `ScreenTopBar`, `ContentCard`, `ListGroup`/`ListRow`, `SegmentedChoice`, `StatusBadge`, `MessageState`, `LoadingState`, `ProgressIndicator`, `ConfirmDialog`, `SpotIllustration`, icons from `IconSet`.
 - Tokens from `ui.designsystem.theme`: `Spacing` and `Sizes` for paddings and sizes. Colors, text styles and shapes (`BookTrackerTheme.colors` / `.typography` / `.shapes`) are internal to the design system.
 - Outside `designsystem`: no Material imports, no `.dp`, `.sp` or `.em`, no `TextStyle`, `FontFamily`, `FontWeight`, `Color` or shapes. Konsist checks it.
 - A part or size that is missing goes into the design system first: a new component file, a new token or a new `IconSet` entry. Wrap the Material 3 part if there is one.
@@ -97,7 +97,7 @@ Koin Annotations with the Koin Compiler Plugin ([ADR-007](docs/adr/007-koin-anno
 - Put the lifetime on the class: `@Singleton`, `@Factory`, `@KoinViewModel` (from `org.koin.core.annotation`). Inject through the constructor. No `KoinComponent`, no DSL `module { }` blocks.
 - Each Gradle module with definitions has exactly one root module, in its own file in the `di` package: `@Module @Configuration @ComponentScan("<module package>") class XModule`. Create it with the module's first definition. All three annotations are required; without them the module is skipped at runtime.
 - Types that need a builder (Ktor client, Room database) get a `@Singleton fun` inside the root module.
-- Values known only at start come from `koin.declare(…)` in `initKoin` and are received with `@Provided` on the parameter. `AppFlavor`, `AppVersion`, `SecureStore`, `SettingsStore` and `AuthBrowser` are such values: never add a definition for them; a consumer marks its parameter `@Provided` (`@Provided` on the class is not seen across Gradle modules).
+- Values known only at start come from `koin.declare(…)` in `initKoin` and are received with `@Provided` on the parameter. `AppFlavor`, `AppVersion`, `SecureStore` and `SettingsStore` are such values: never add a definition for them; a consumer marks its parameter `@Provided` (`@Provided` on the class is not seen across Gradle modules).
 - Platform objects that need Android's context or iOS APIs are built by the platform before Koin starts (`AndroidApp.start`, `IosApp.start`) and passed to `initKoin` as `PlatformServices`. A new one goes there too.
 - Never Koin KSP (`koin-ksp-compiler`, `org.koin.ksp.generated`).
 - The build checks the graph: `[KOIN-D001]` / `[KOIN-D003]` means a definition or dependency is missing. Fix the definition, do not work around the check.
@@ -115,5 +115,5 @@ Koin Annotations with the Koin Compiler Plugin ([ADR-007](docs/adr/007-koin-anno
 - Minimum iOS 17 and Android 14 (API 34). Liquid Glass shows only on iOS 26+.
 - iOS: the native `UITabBarController` in `ios/BookTracker/MainTabBarController.swift` holds one Compose root per tab. Compose dialogs and sheets sit under that tab bar.
 - Variants: `devDebug`, `devRelease`, `prodDebug`, `prodRelease`; iOS schemes `BookTracker-Dev` and `BookTracker-Prod` ([ADR-006](docs/adr/006-build-variants.md)).
-- Set libraries: Koin (Annotations + Compiler Plugin), Ktor (OkHttp engine on Android, Darwin on iOS, content negotiation, kotlinx-json, MockEngine for tests), androidx.browser (Auth Tab), Room, Coil 3, Navigation 3, Lifecycle, kotlinx.serialization, kotlinx-coroutines-test, Konsist, Compose UI tooling (previews). Ask before adding any other.
-- Login: Keycloak through our own OIDC code ([ADR-005](docs/adr/005-own-oidc-code.md), [ADR-009](docs/adr/009-sessions.md)). Android needs the redirect scheme in two places: `AppFlavor.redirectScheme` and the flavor's `manifestPlaceholders["authRedirectScheme"]`. The secure prefs file is excluded from backups in `android/src/main/res/xml/data_extraction_rules.xml`.
+- Set libraries: Koin (Annotations + Compiler Plugin), Ktor (OkHttp engine on Android, Darwin on iOS, content negotiation, kotlinx-json, MockEngine for tests), androidx.browser (Auth Tab, only in `shared/ui/common`), Room, Coil 3, Navigation 3, Lifecycle, kotlinx.serialization, kotlinx-coroutines-test, Konsist, Compose UI tooling (previews). Ask before adding any other.
+- Login: Keycloak through our own OIDC code ([ADR-005](docs/adr/005-own-oidc-code.md), [ADR-009](docs/adr/009-sessions.md)). A ViewModel starts it with `SignInController.signIn(kind)` from any screen; never open the browser yourself. `SignInBrowserHost()` sits once in each app shell root: the Android root and each iOS root (welcome and every tab). Android needs the redirect scheme in two places: `AppFlavor.redirectScheme` and the flavor's `manifestPlaceholders["authRedirectScheme"]`. The secure prefs file is excluded from backups in `android/src/main/res/xml/data_extraction_rules.xml`.

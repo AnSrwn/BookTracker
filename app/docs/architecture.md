@@ -90,27 +90,33 @@ flowchart LR
 - Classes carry their lifetime (`@Singleton`, `@Factory`, `@KoinViewModel`) and get their dependencies through the constructor.
 - Each Gradle module with definitions has one root module in its `.di` package, e.g. `…ui.feature.addbook.di.AddBookModule`, tagged `@Module @Configuration @ComponentScan`.
 - `shared/app/.../app/di/AppKoin.kt` holds `@KoinApplication` and `initKoin`, which Android and iOS call once. The Compiler Plugin finds all root modules and checks the whole graph when `shared/app` compiles.
-- Values known only at start are declared in `initKoin` (`koin.declare`) and received with `@Provided`: the build flavor, the app version, and the platform services (`SecureStore`, `SettingsStore`, `AuthBrowser`). Each platform builds the services first, since they need its own objects (Android's context, the activity for the browser): `AndroidApp.start` and `IosApp.start`.
+- Values known only at start are declared in `initKoin` (`koin.declare`) and received with `@Provided`: the build flavor, the app version, and the platform services (`SecureStore`, `SettingsStore`). Each platform builds the services first, since they need its own objects (Android's context): `AndroidApp.start` and `IosApp.start`.
 
 ## Login
 
 ```mermaid
 sequenceDiagram
-    participant W as Welcome screen
+    participant V as Any ViewModel
+    participant C as SignInController (ui/common)
+    participant H as SignInBrowserHost (app shell)
     participant R as KeycloakAuthRepository
-    participant B as Browser (Auth Tab / ASWebAuthenticationSession)
     participant K as Keycloak
-    W->>R: signIn() or createAccount()
-    R->>B: authorize URL (PKCE S256, state, prompt=login or create)
-    B->>K: login or sign-up page
-    K-->>B: redirect booktracker(-dev)://auth/callback?code&state&iss
-    B-->>R: redirect URI
+    V->>C: signIn(SIGN_IN or CREATE_ACCOUNT)
+    C->>R: startSignIn(kind)
+    R-->>C: authorize URL (PKCE S256, state, prompt=login or create)
+    C->>H: request to show
+    H->>K: Auth Tab / ASWebAuthenticationSession
+    K-->>H: redirect booktracker(-dev)://auth/callback?code&state&iss
+    H-->>C: redirect URI (or cancelled / failed)
+    C->>R: finishSignIn(redirect)
     R->>R: check state and iss
     R->>K: POST token (code + verifier)
     K-->>R: access, offline refresh and ID token
     R->>R: store in Keychain / Keystore, session = SignedIn
 ```
 
+- Data only builds the login URL and checks the redirect; showing the page is UI. `SignInController` is app-wide like `SnackbarController`, so any screen can start a login (later also a guest's login sheet), and the login survives an Android rotation. It runs in the caller's coroutine, so it ends when the calling screen goes away. One login runs at a time. iOS has several Compose roots, each with a host; the first one to claim the request opens the sheet.
+- Android: Auth Tab through `rememberLauncherForActivityResult`, so the result arrives after the activity is recreated. Browsers without Auth Tab show a Custom Tab; its redirect goes to `AuthRedirectActivity`, which hands it to `MainActivity` as a new intent for the host. The host takes such intents only in the Custom Tab case.
 - `AuthRepository` (in `core`) publishes the session: `Loading` until the stored session is read, then `SignedOut` or `SignedIn(account)`. Name and email come from the ID token.
 - The app shell watches the session. Signed out, it shows the welcome flow (`WelcomeKey` stack with its own message host); signed in, the tabs. Each sign-in builds new tabs, so nothing of the last user stays. Android switches in `AndroidAppRoot`, iOS in `SceneDelegate` (`IosApp.observeSignedIn`), which swaps the window's root between the welcome view controller and a new `MainTabBarController`.
 - Later API calls get the access token through the Ktor plugin `installBearerAuth`, which refreshes once after a 401 and retries once.

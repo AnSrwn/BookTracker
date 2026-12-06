@@ -3,12 +3,15 @@ package com.sauerwein.booktracker.ui.feature.welcome.welcome
 import com.sauerwein.booktracker.core.auth.AuthRepository
 import com.sauerwein.booktracker.core.auth.AuthResult
 import com.sauerwein.booktracker.core.auth.SessionState
-import com.sauerwein.booktracker.core.auth.usecases.CreateAccountUseCase
-import com.sauerwein.booktracker.core.auth.usecases.SignInUseCase
+import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.SignInRequest
+import com.sauerwein.booktracker.core.auth.usecases.FinishSignInUseCase
+import com.sauerwein.booktracker.core.auth.usecases.StartSignInUseCase
 import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.core.server.ServerRepository
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase
-import kotlinx.coroutines.CompletableDeferred
+import com.sauerwein.booktracker.ui.common.signin.BrowserResult
+import com.sauerwein.booktracker.ui.common.signin.SignInController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +33,8 @@ import kotlin.test.assertTrue
 class WelcomeViewModelTest {
     private val auth = FakeAuthRepository()
 
+    private val signIn = SignInController(StartSignInUseCase(auth), FinishSignInUseCase(auth))
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -42,8 +47,7 @@ class WelcomeViewModelTest {
 
     private fun viewModel(switchAvailable: Boolean = false) =
         WelcomeViewModel(
-            signIn = SignInUseCase(auth),
-            createAccount = CreateAccountUseCase(auth),
+            signIn = signIn,
             observeServer = ObserveServerUseCase(FakeServerRepository(switchAvailable)),
         )
 
@@ -56,7 +60,7 @@ class WelcomeViewModelTest {
             assertTrue(viewModel.state.value.signingIn)
             assertTrue(viewModel.state.value.busy)
 
-            auth.finish(AuthResult.SUCCESS)
+            finish(AuthResult.SUCCESS)
 
             assertFalse(viewModel.state.value.signingIn)
         }
@@ -81,7 +85,7 @@ class WelcomeViewModelTest {
             val effects = collectEffects(viewModel)
 
             viewModel.onEvent(WelcomeEvent.SignInClicked)
-            auth.finish(AuthResult.FAILED)
+            finish(AuthResult.FAILED)
 
             assertEquals(listOf<WelcomeEffect>(WelcomeEffect.ShowSignInFailed), effects)
         }
@@ -93,7 +97,7 @@ class WelcomeViewModelTest {
             val effects = collectEffects(viewModel)
 
             viewModel.onEvent(WelcomeEvent.SignInClicked)
-            auth.finish(AuthResult.CANCELLED)
+            finish(AuthResult.CANCELLED)
 
             assertEquals(emptyList(), effects)
         }
@@ -107,7 +111,7 @@ class WelcomeViewModelTest {
             viewModel.onEvent(WelcomeEvent.CreateAccountClicked)
             assertTrue(viewModel.state.value.creatingAccount)
 
-            auth.finish(AuthResult.CANCELLED)
+            finish(AuthResult.CANCELLED)
 
             assertFalse(viewModel.state.value.creatingAccount)
             assertEquals(listOf<WelcomeEffect>(WelcomeEffect.ShowConfirmEmailHint), effects)
@@ -120,7 +124,7 @@ class WelcomeViewModelTest {
             val effects = collectEffects(viewModel)
 
             viewModel.onEvent(WelcomeEvent.CreateAccountClicked)
-            auth.finish(AuthResult.FAILED)
+            finish(AuthResult.FAILED)
 
             assertEquals(listOf<WelcomeEffect>(WelcomeEffect.ShowConfirmEmailHint), effects)
         }
@@ -132,7 +136,7 @@ class WelcomeViewModelTest {
             val effects = collectEffects(viewModel)
 
             viewModel.onEvent(WelcomeEvent.CreateAccountClicked)
-            auth.finish(AuthResult.SUCCESS)
+            finish(AuthResult.SUCCESS)
 
             assertEquals(emptyList(), effects)
         }
@@ -154,6 +158,16 @@ class WelcomeViewModelTest {
             assertEquals(listOf<WelcomeEffect>(WelcomeEffect.OpenDeveloper), effects)
         }
 
+    /** Closes the browser so that the login ends with [result]. */
+    private fun finish(result: AuthResult) {
+        if (result == AuthResult.CANCELLED) {
+            signIn.onBrowserResult(BrowserResult.Cancelled)
+        } else {
+            auth.finishResult = result
+            signIn.onBrowserResult(BrowserResult.Redirect("booktracker-dev://auth/callback"))
+        }
+    }
+
     private fun kotlinx.coroutines.test.TestScope.collectEffects(viewModel: WelcomeViewModel): List<WelcomeEffect> {
         val effects = mutableListOf<WelcomeEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.toList(effects) }
@@ -162,29 +176,23 @@ class WelcomeViewModelTest {
     }
 }
 
-/** Each sign-in or create-account call waits until the test calls [finish]. */
+/** Counts started logins; a redirect ends with [finishResult]. */
 private class FakeAuthRepository : AuthRepository {
     override val session: StateFlow<SessionState> = MutableStateFlow(SessionState.SignedOut)
 
     var calls = 0
 
-    private var result = CompletableDeferred<AuthResult>()
+    var finishResult = AuthResult.SUCCESS
 
-    fun finish(value: AuthResult) {
-        result.complete(value)
-    }
-
-    override suspend fun signIn(): AuthResult = await()
-
-    override suspend fun createAccount(): AuthResult = await()
-
-    override suspend fun signOut() = Unit
-
-    private suspend fun await(): AuthResult {
+    override suspend fun startSignIn(kind: SignInKind): SignInRequest {
         calls++
 
-        return result.await().also { result = CompletableDeferred() }
+        return SignInRequest("https://keycloak.example/auth?n=$calls", "booktracker-dev")
     }
+
+    override suspend fun finishSignIn(redirectUri: String): AuthResult = finishResult
+
+    override suspend fun signOut() = Unit
 }
 
 private class FakeServerRepository(

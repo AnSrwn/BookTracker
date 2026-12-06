@@ -5,6 +5,8 @@ import com.sauerwein.booktracker.core.auth.Account
 import com.sauerwein.booktracker.core.auth.AuthRepository
 import com.sauerwein.booktracker.core.auth.AuthResult
 import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.SignInRequest
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.core.auth.usecases.SignOutUseCase
 import com.sauerwein.booktracker.core.server.Server
@@ -105,9 +107,9 @@ private class FakeAuthRepository(
 
     var signOuts = 0
 
-    override suspend fun signIn(): AuthResult = AuthResult.SUCCESS
+    override suspend fun startSignIn(kind: SignInKind) = SignInRequest("https://keycloak.example/auth", "booktracker-dev")
 
-    override suspend fun createAccount(): AuthResult = AuthResult.SUCCESS
+    override suspend fun finishSignIn(redirectUri: String) = AuthResult.SUCCESS
 
     override suspend fun signOut() {
         signOuts++

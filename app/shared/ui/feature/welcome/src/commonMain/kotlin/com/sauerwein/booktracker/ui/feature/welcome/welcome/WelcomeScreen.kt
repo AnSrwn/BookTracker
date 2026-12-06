@@ -19,10 +19,10 @@ import com.sauerwein.booktracker.ui.designsystem.component.BodyText
 import com.sauerwein.booktracker.ui.designsystem.component.ButtonSize
 import com.sauerwein.booktracker.ui.designsystem.component.DisplayText
 import com.sauerwein.booktracker.ui.designsystem.component.IllustrationSize
+import com.sauerwein.booktracker.ui.designsystem.component.InlineButton
 import com.sauerwein.booktracker.ui.designsystem.component.LeafSprig
 import com.sauerwein.booktracker.ui.designsystem.component.PrimaryButton
 import com.sauerwein.booktracker.ui.designsystem.component.ScreenScaffold
-import com.sauerwein.booktracker.ui.designsystem.component.SecondaryButton
 import com.sauerwein.booktracker.ui.designsystem.component.SpotIllustration
 import com.sauerwein.booktracker.ui.designsystem.component.TertiaryButton
 import com.sauerwein.booktracker.ui.designsystem.component.TextTone
@@ -74,19 +74,19 @@ internal fun WelcomeScreen(
                     loadingLabel = stringResource(Res.string.welcome_signing_in),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                SecondaryButton(
+                TertiaryButton(
                     text = stringResource(Res.string.welcome_create_account),
                     onClick = { onEvent(WelcomeEvent.CreateAccountClicked) },
-                    size = ButtonSize.MEDIUM,
                     enabled = !state.busy,
                     loading = state.creatingAccount,
                     loadingLabel = stringResource(Res.string.welcome_creating_account),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (state.showDeveloper) {
-                    TertiaryButton(
+                    InlineButton(
                         text = stringResource(Res.string.welcome_developer),
                         onClick = { onEvent(WelcomeEvent.DeveloperClicked) },
+                        size = ButtonSize.MEDIUM,
                         enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth(),
                     )

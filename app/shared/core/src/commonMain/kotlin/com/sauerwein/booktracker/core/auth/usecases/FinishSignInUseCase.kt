@@ -5,8 +5,8 @@ import com.sauerwein.booktracker.core.auth.AuthResult
 import org.koin.core.annotation.Factory
 
 @Factory
-class CreateAccountUseCase(
+class FinishSignInUseCase(
     private val repository: AuthRepository,
 ) {
-    suspend operator fun invoke(): AuthResult = repository.createAccount()
+    suspend operator fun invoke(redirectUri: String): AuthResult = repository.finishSignIn(redirectUri)
 }

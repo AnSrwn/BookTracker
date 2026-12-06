@@ -24,6 +24,14 @@ class ArchitectureTest {
         assertLayerImportsOnly(layer = DATA, allowed = listOf(CORE, DATA))
     }
 
+    /** Showing a page belongs to the UI; data only builds the login URL and checks the redirect. */
+    @Test
+    fun theDataLayerHasNoUiCode() {
+        files
+            .filter { it.packageName().isIn(DATA) }
+            .assertTrue { file -> file.imports.none { import -> UI_PLATFORM_PACKAGES.any { import.name.isIn(it) } } }
+    }
+
     @Test
     fun theUiLayerImportsOnlyCoreAndUi() {
         assertLayerImportsOnly(layer = UI, allowed = listOf(CORE, UI))
@@ -349,6 +357,15 @@ class ArchitectureTest {
         val NOT_PREVIEWED_DESIGN_SYSTEM_PACKAGES = listOf("$DESIGN_SYSTEM.theme", "$DESIGN_SYSTEM.preview", "$DESIGN_SYSTEM.resources")
         const val THEME_PREVIEWS = "ThemePreviews"
         val PREVIEW_ANNOTATIONS = setOf("Preview", THEME_PREVIEWS)
+        val UI_PLATFORM_PACKAGES =
+            listOf(
+                "androidx.activity",
+                "androidx.browser",
+                "androidx.compose",
+                "androidx.lifecycle",
+                "platform.UIKit",
+                "platform.AuthenticationServices",
+            )
         val MATERIAL_PACKAGES = listOf("androidx.compose.material3", "androidx.compose.material")
         const val DESIGN_SYSTEM_PATH = "/shared/ui/designsystem/"
         val UNIT_IMPORTS =

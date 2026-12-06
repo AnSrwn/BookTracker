@@ -2,17 +2,16 @@ package com.sauerwein.booktracker.ui.feature.welcome.welcome
 
 import androidx.lifecycle.viewModelScope
 import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.usecases.CreateAccountUseCase
-import com.sauerwein.booktracker.core.auth.usecases.SignInUseCase
+import com.sauerwein.booktracker.core.auth.SignInKind
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase
 import com.sauerwein.booktracker.ui.common.ScreenViewModel
+import com.sauerwein.booktracker.ui.common.signin.SignInController
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class WelcomeViewModel(
-    private val signIn: SignInUseCase,
-    private val createAccount: CreateAccountUseCase,
+    private val signIn: SignInController,
     observeServer: ObserveServerUseCase,
 ) : ScreenViewModel<WelcomeState, WelcomeEvent, WelcomeEffect>(WelcomeState(showDeveloper = observeServer.isSwitchAvailable)) {
     override fun onEvent(event: WelcomeEvent) {
@@ -30,7 +29,7 @@ class WelcomeViewModel(
         updateState { copy(signingIn = true) }
 
         viewModelScope.launch {
-            val result = signIn()
+            val result = signIn.signIn(SignInKind.SIGN_IN)
             updateState { copy(signingIn = false) }
 
             if (result == AuthResult.FAILED) sendEffect(WelcomeEffect.ShowSignInFailed)
@@ -45,7 +44,7 @@ class WelcomeViewModel(
         updateState { copy(creatingAccount = true) }
 
         viewModelScope.launch {
-            val result = createAccount()
+            val result = signIn.signIn(SignInKind.CREATE_ACCOUNT)
             updateState { copy(creatingAccount = false) }
 
             if (result != AuthResult.SUCCESS) sendEffect(WelcomeEffect.ShowConfirmEmailHint)

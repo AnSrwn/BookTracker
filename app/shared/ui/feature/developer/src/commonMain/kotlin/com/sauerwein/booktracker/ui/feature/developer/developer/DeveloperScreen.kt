@@ -11,12 +11,10 @@ import androidx.compose.ui.Modifier
 import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.ui.designsystem.component.BodyText
 import com.sauerwein.booktracker.ui.designsystem.component.ConfirmDialog
-import com.sauerwein.booktracker.ui.designsystem.component.ListDivider
-import com.sauerwein.booktracker.ui.designsystem.component.ListGroup
-import com.sauerwein.booktracker.ui.designsystem.component.ListRow
 import com.sauerwein.booktracker.ui.designsystem.component.OverlineText
 import com.sauerwein.booktracker.ui.designsystem.component.ScreenScaffold
 import com.sauerwein.booktracker.ui.designsystem.component.ScreenTopBar
+import com.sauerwein.booktracker.ui.designsystem.component.SegmentedChoice
 import com.sauerwein.booktracker.ui.designsystem.component.TextTone
 import com.sauerwein.booktracker.ui.designsystem.preview.ScreenPreview
 import com.sauerwein.booktracker.ui.designsystem.preview.ThemePreviews
@@ -27,7 +25,6 @@ import com.sauerwein.booktracker.ui.feature.developer.resources.developer_cancel
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_confirm
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_confirm_text
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_confirm_title
-import com.sauerwein.booktracker.ui.feature.developer.resources.developer_in_use
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_server
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_server_dev
 import com.sauerwein.booktracker.ui.feature.developer.resources.developer_server_prod
@@ -59,22 +56,18 @@ internal fun DeveloperScreen(
         ) {
             OverlineText(text = stringResource(Res.string.developer_server))
 
-            ListGroup {
-                Server.entries.forEachIndexed { index, server ->
-                    if (index > 0) ListDivider()
-
-                    val current = server == state.current
-                    ListRow(
-                        title =
-                            when (server) {
-                                Server.DEV -> stringResource(Res.string.developer_server_dev)
-                                Server.PROD -> stringResource(Res.string.developer_server_prod)
-                            },
-                        value = if (current) stringResource(Res.string.developer_in_use) else null,
-                        onClick = if (current) null else ({ onEvent(DeveloperEvent.ServerClicked(server)) }),
-                    )
-                }
-            }
+            SegmentedChoice(
+                options = Server.entries,
+                selected = state.current,
+                onSelect = { onEvent(DeveloperEvent.ServerClicked(it)) },
+                label = { server ->
+                    when (server) {
+                        Server.DEV -> stringResource(Res.string.developer_server_dev)
+                        Server.PROD -> stringResource(Res.string.developer_server_prod)
+                    }
+                },
+                enabled = !state.switching,
+            )
 
             BodyText(text = stringResource(Res.string.developer_body), tone = TextTone.MUTED)
         }

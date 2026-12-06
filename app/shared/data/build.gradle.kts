@@ -15,8 +15,6 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.androidx.browser)
-            implementation(libs.androidx.activity)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

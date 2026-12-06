@@ -3,12 +3,12 @@ package com.sauerwein.booktracker.data.auth
 import com.sauerwein.booktracker.core.auth.AuthRepository
 import com.sauerwein.booktracker.core.auth.AuthResult
 import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.SignInRequest
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.AppFlavor
 import com.sauerwein.booktracker.data.config.CurrentEnvironment
-import com.sauerwein.booktracker.data.platform.AuthBrowser
-import com.sauerwein.booktracker.data.platform.BrowserResult
 import com.sauerwein.booktracker.data.platform.SecureStore
 import com.sauerwein.booktracker.data.platform.deviceLanguage
 import kotlinx.coroutines.Deferred
@@ -33,7 +33,6 @@ internal class KeycloakAuthRepository(
     private val clock: Clock,
     @Provided private val flavor: AppFlavor,
     @Provided private val store: SecureStore,
-    @Provided private val browser: AuthBrowser,
 ) : AuthRepository,
     AccessTokens {
     // Guards the fields below. Held only for short changes, never during a network call, so sign
@@ -46,6 +45,8 @@ internal class KeycloakAuthRepository(
 
     private var refreshing: InFlightRefresh? = null
 
+    private var pendingSignIn: PendingSignIn? = null
+
     private val state = MutableStateFlow<SessionState>(SessionState.Loading)
 
     override val session: StateFlow<SessionState> = state.asStateFlow()
@@ -54,9 +55,73 @@ internal class KeycloakAuthRepository(
         scope.launch { mutex.withLock { ensureLoaded() } }
     }
 
-    override suspend fun signIn(): AuthResult = authorize(Prompt.LOGIN)
+    override suspend fun startSignIn(kind: SignInKind): SignInRequest {
+        val env = environment.value
+        val pkce = Pkce.create()
+        val state = randomState()
 
-    override suspend fun createAccount(): AuthResult = authorize(Prompt.CREATE)
+        val url =
+            AuthorizationRequest.url(
+                endpoints = KeycloakEndpoints(env),
+                clientId = env.clientId,
+                redirectUri = flavor.authRedirectUri,
+                pkce = pkce,
+                state = state,
+                prompt = kind.prompt,
+                language = deviceLanguage(),
+            )
+
+        mutex.withLock { pendingSignIn = PendingSignIn(env, pkce.verifier, state) }
+
+        return SignInRequest(url, flavor.redirectScheme)
+    }
+
+    override suspend fun finishSignIn(redirectUri: String): AuthResult {
+        // Taken once, so a redirect cannot be used twice
+        val pending = mutex.withLock { pendingSignIn.also { pendingSignIn = null } } ?: return AuthResult.FAILED
+        val env = pending.environment
+
+        val code =
+            when (val callback = CallbackParser.parse(redirectUri, flavor.authRedirectUri, pending.state, env.issuerUrl)) {
+                is Callback.Code -> callback.code
+                Callback.Invalid -> return AuthResult.FAILED
+            }
+
+        val tokens =
+            when (val result = tokenClient.exchangeCode(env, code, pending.verifier, flavor.authRedirectUri)) {
+                is TokenResult.Success -> result.tokens
+                else -> return AuthResult.FAILED
+            }
+
+        val refreshToken = tokens.refreshToken ?: return AuthResult.FAILED
+        val claims =
+            tokens.idToken?.let { IdTokenClaims.parse(it, env.issuerUrl, env.clientId, now()) }
+                ?: return AuthResult.FAILED
+
+        val session =
+            StoredSession(
+                environment = env,
+                refreshToken = refreshToken,
+                accessToken = tokens.accessToken,
+                accessTokenExpiresAt = now() + tokens.expiresIn,
+                name = claims.name,
+                email = claims.email,
+            )
+
+        val saved =
+            mutex.withLock {
+                ensureLoaded()
+                write(session).also { written -> if (written) use(session) }
+            }
+
+        if (!saved) {
+            // A session only in memory would be gone at the next start, so end it at Keycloak too
+            scope.launch { tokenClient.revoke(env, refreshToken) }
+            return AuthResult.FAILED
+        }
+
+        return AuthResult.SUCCESS
+    }
 
     override suspend fun signOut() {
         val ended =
@@ -101,71 +166,6 @@ internal class KeycloakAuthRepository(
             }
 
         return (pending.await() as? RefreshResult.Refreshed)?.accessToken
-    }
-
-    private suspend fun authorize(prompt: Prompt): AuthResult {
-        val env = environment.value
-        val pkce = Pkce.create()
-        val state = randomState()
-
-        val url =
-            AuthorizationRequest.url(
-                endpoints = KeycloakEndpoints(env),
-                clientId = env.clientId,
-                redirectUri = flavor.authRedirectUri,
-                pkce = pkce,
-                state = state,
-                prompt = prompt,
-                language = deviceLanguage(),
-            )
-
-        val redirect =
-            when (val result = browser.open(url, flavor.redirectScheme)) {
-                is BrowserResult.Redirect -> result.uri
-                BrowserResult.Cancelled -> return AuthResult.CANCELLED
-                BrowserResult.Failed -> return AuthResult.FAILED
-            }
-
-        val code =
-            when (val callback = CallbackParser.parse(redirect, flavor.authRedirectUri, state, env.issuerUrl)) {
-                is Callback.Code -> callback.code
-                Callback.Invalid -> return AuthResult.FAILED
-            }
-
-        val tokens =
-            when (val result = tokenClient.exchangeCode(env, code, pkce.verifier, flavor.authRedirectUri)) {
-                is TokenResult.Success -> result.tokens
-                else -> return AuthResult.FAILED
-            }
-
-        val refreshToken = tokens.refreshToken ?: return AuthResult.FAILED
-        val claims =
-            tokens.idToken?.let { IdTokenClaims.parse(it, env.issuerUrl, env.clientId, now()) }
-                ?: return AuthResult.FAILED
-
-        val session =
-            StoredSession(
-                environment = env,
-                refreshToken = refreshToken,
-                accessToken = tokens.accessToken,
-                accessTokenExpiresAt = now() + tokens.expiresIn,
-                name = claims.name,
-                email = claims.email,
-            )
-
-        val saved =
-            mutex.withLock {
-                ensureLoaded()
-                write(session).also { written -> if (written) use(session) }
-            }
-
-        if (!saved) {
-            // A session only in memory would be gone at the next start, so end it at Keycloak too
-            scope.launch { tokenClient.revoke(env, refreshToken) }
-            return AuthResult.FAILED
-        }
-
-        return AuthResult.SUCCESS
     }
 
     /** Call with the mutex held. Callers for the same session share one request. */
@@ -264,6 +264,19 @@ internal class KeycloakAuthRepository(
     }
 
     private fun now(): Long = clock.now().epochSeconds
+
+    private val SignInKind.prompt: Prompt
+        get() =
+            when (this) {
+                SignInKind.SIGN_IN -> Prompt.LOGIN
+                SignInKind.CREATE_ACCOUNT -> Prompt.CREATE
+            }
+
+    private class PendingSignIn(
+        val environment: AppEnvironment,
+        val verifier: String,
+        val state: String,
+    )
 
     private class InFlightRefresh(
         val session: StoredSession,

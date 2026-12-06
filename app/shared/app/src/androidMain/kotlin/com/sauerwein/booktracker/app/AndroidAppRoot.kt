@@ -26,6 +26,7 @@ import com.sauerwein.booktracker.app.resources.tab_bookshelf
 import com.sauerwein.booktracker.core.auth.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
+import com.sauerwein.booktracker.ui.common.signin.SignInBrowserHost
 import com.sauerwein.booktracker.ui.designsystem.component.IconSet
 import com.sauerwein.booktracker.ui.designsystem.component.ScreenScaffold
 import com.sauerwein.booktracker.ui.designsystem.component.TabNavigationBar
@@ -38,6 +39,9 @@ import org.koin.compose.koinInject
 @Composable
 fun AndroidAppRoot() {
     BookTrackerTheme {
+        // Outside the crossfade, so it stays while the welcome screen gives way to the tabs
+        SignInBrowserHost()
+
         val session by koinInject<ObserveSessionUseCase>()().collectAsState()
 
         val root =
