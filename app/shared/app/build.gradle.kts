@@ -44,8 +44,8 @@ kotlin {
 }
 
 // Konsist reads the sources of every module, also those Gradle does not compile for Android (e.g.
-// iosMain). Declaring them as inputs makes Gradle rerun the architecture tests whenever any source
-// changes, instead of treating the task as up to date.
+// iosMain) and the Android app. Declaring them as inputs makes Gradle rerun the architecture tests
+// whenever any source changes, instead of treating the task as up to date or cached.
 tasks.withType<Test>().configureEach {
     inputs
         .files(
@@ -53,6 +53,7 @@ tasks.withType<Test>().configureEach {
                 include("**/src/**/*.kt")
                 exclude("**/build/**")
             },
+            rootProject.fileTree("android/src") { include("**/*.kt") },
         ).withPropertyName("konsistSources")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

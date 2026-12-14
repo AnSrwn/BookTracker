@@ -8,7 +8,7 @@ These rules apply to every agent in this repo (Claude Code, Codex). `CLAUDE.md` 
 |---|---|---|
 | `app/` | Mobile app, Compose Multiplatform for Android and iOS | [`app/AGENTS.md`](app/AGENTS.md) |
 | `backend/` | REST API, Spring Boot, Keycloak | [`backend/Readme.md`](backend/Readme.md), [`backend/docs/architecture.md`](backend/docs/architecture.md) |
-| `tools/` | Agent hooks, pinned ktlint, run-and-screenshot scripts | – |
+| `tools/` | Agent hooks, pinned ktlint, run-and-screenshot scripts, CI scripts | – |
 | `.claude/`, `.codex/`, `.agents/` | Agent configuration: hooks, rules, skills | – |
 
 **Working in `app/`? Read `app/AGENTS.md` before you change anything.** Codex loads nested `AGENTS.md` files only down to the folder it started in, so read it explicitly when you start at the root.

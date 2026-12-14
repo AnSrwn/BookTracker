@@ -1,0 +1,153 @@
+name: App
+
+# Pull requests and pushes to main: check what the change affects (tools/ci/app-changes.sh).
+# Merging is blocked through the "App checks" job, so it has to report on every pull request.
+# That is why there is no path filter here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push replaces the running check of a pull request. Every run on main finishes.
+concurrency:
+  group: app-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      lint: ${{ steps.detect.outputs.lint }}
+      android: ${{ steps.detect.outputs.android }}
+      ios: ${{ steps.detect.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v5.1.0
+        with:
+          # The diff needs the commits before this one
+          fetch-depth: 0
+
+      - name: Test the change detection
+        run: tools/ci/test-app-changes.sh
+
+      - name: Detect changes
+        id: detect
+        # Sets pipefail, so a failing script fails the step instead of leaving the outputs empty
+        shell: bash
+        env:
+          # A pull request is checked out as a merge commit, so its first parent is the target branch
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          if ! files=$(git -c core.quotepath=false diff --no-renames --name-only "$BASE" HEAD); then
+            echo "::warning::Cannot compare with $BASE, so everything is checked"
+            files=.github/workflows/app.yml
+          fi
+          tools/ci/app-changes.sh <<<"$files" | tee -a "$GITHUB_OUTPUT"
+
+  lint:
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5.1.0
+      - uses: actions/setup-java@v5.7.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: ktlint
+        run: tools/ktlint/ktlint.sh app
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.android != 'none'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5.1.0
+      - uses: actions/setup-java@v5.7.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4.4.4
+
+      - name: Unit tests and Android build
+        if: needs.changes.outputs.android == 'full'
+        run: ./gradlew testAndroidHostTest :android:assembleDevDebug
+
+      - name: Architecture tests
+        if: needs.changes.outputs.android == 'arch'
+        run: ./gradlew :shared:app:testAndroidHostTest
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: android-test-reports
+          path: app/**/build/reports/tests/
+          if-no-files-found: ignore
+
+  ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    # Apple silicon: Kotlin skips the simulator tests on an Intel host and still succeeds
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5.1.0
+      - uses: actions/setup-java@v5.7.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4.4.4
+
+      - name: Unit tests on a simulator
+        run: ./gradlew iosSimulatorArm64Test
+
+      - name: Check that the tests ran
+        run: |
+          if ! find shared -path '*/build/test-results/iosSimulatorArm64Test/*.xml' | grep -q .; then
+            echo "::error::No iOS test results, the tests were skipped"
+            exit 1
+          fi
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen
+
+      - name: Build the dev app
+        run: >-
+          xcodebuild -project ios/BookTracker.xcodeproj -scheme BookTracker-Dev -configuration Dev-Debug
+          -destination "generic/platform=iOS Simulator" -derivedDataPath build/ios-derived
+          -quiet CODE_SIGNING_ALLOWED=NO build
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: ios-test-reports
+          path: app/**/build/reports/tests/
+          if-no-files-found: ignore
+
+  # The one check the branch rule requires. Skipped jobs pass, failed and cancelled ones do not.
+  app-checks:
+    name: App checks
+    needs: [changes, lint, android, ios]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the results
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [[ $FAILED == true ]]; then
+            echo "::error::An app check failed or was cancelled"
+            exit 1
+          fi

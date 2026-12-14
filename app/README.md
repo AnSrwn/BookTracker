@@ -24,6 +24,20 @@ All commands run in `app/`.
 | iOS, dev app | open `ios/BookTracker.xcodeproj`, scheme `BookTracker-Dev` |
 | Format / lint Kotlin | `../tools/ktlint/ktlint.sh -F .` / `../tools/ktlint/ktlint.sh .` |
 
+## CI
+
+[`.github/workflows/app.yml`](../.github/workflows/app.yml) runs on every pull request and on pushes to `main`. It checks only what the change affects; the rules are in [`tools/ci/app-changes.sh`](../tools/ci/app-changes.sh).
+
+| Change | Checks |
+|---|---|
+| Shared code or build files | ktlint, Android tests and build, iOS tests and Xcode build |
+| Android only | ktlint, Android tests and build |
+| iOS Kotlin only | ktlint, architecture tests, iOS tests and Xcode build |
+| `ios/` (Swift, Xcode project) | iOS tests and Xcode build |
+| Docs, backend | none |
+
+The job `App checks` sums up the result. It passes when nothing had to run, so the branch rule for `main` can require it.
+
 ## Variants
 
 | | dev | prod |
