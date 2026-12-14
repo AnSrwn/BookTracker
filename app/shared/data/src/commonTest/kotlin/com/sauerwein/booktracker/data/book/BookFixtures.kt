@@ -60,9 +60,9 @@ internal class FakeBookDao : BookDao {
 }
 
 /** Starts with [first]; each [recreate] moves on to a new, empty [FakeBookDao]. */
-internal class FakeBookDaoSource(
+internal class FakeBookDaoProvider(
     first: FakeBookDao,
-) : BookDaoSource {
+) : BookDaoProvider {
     override val dao = MutableStateFlow<BookDao>(first)
 
     /** The new database is broken too. */

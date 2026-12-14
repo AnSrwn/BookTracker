@@ -6,7 +6,7 @@ import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/** Write only through [BookStore], which drops writes that come after a sign-out. */
+/** Use it only through [BookLocalDataSource], which drops writes that come after a sign-out. */
 @Dao
 internal interface BookDao {
     @Transaction

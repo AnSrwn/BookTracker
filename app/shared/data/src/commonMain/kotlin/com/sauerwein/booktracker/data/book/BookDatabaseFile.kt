@@ -15,7 +15,7 @@ import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Singleton
 
 /** Gives access to the book tables. The [dao] changes when the database is replaced, so do not keep it. */
-internal interface BookDaoSource {
+internal interface BookDaoProvider {
     val dao: StateFlow<BookDao>
 
     /** Deletes the database, also a damaged one, and starts with an empty one. */
@@ -25,7 +25,7 @@ internal interface BookDaoSource {
 @Singleton
 internal class BookDatabaseFile(
     @Provided private val files: LocalFiles,
-) : BookDaoSource {
+) : BookDaoProvider {
     private var database = open()
 
     private val mutableDao = MutableStateFlow(database.bookDao())

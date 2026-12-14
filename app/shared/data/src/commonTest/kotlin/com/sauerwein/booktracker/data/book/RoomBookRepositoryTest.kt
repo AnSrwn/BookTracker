@@ -28,8 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 
 class RoomBookRepositoryTest {
     private val dao = FakeBookDao()
-    private val source = FakeBookDaoSource(dao)
-    private val store = BookStore(source)
+    private val daos = FakeBookDaoProvider(dao)
+    private val local = BookLocalDataSource(daos)
 
     /** Null answers with a server error. */
     private var listAnswer: String? = "[]"
@@ -50,7 +50,7 @@ class RoomBookRepositoryTest {
             if (answer == null) respondError(HttpStatusCode.NotFound) else respondJson(answer)
         }
 
-    private fun TestScope.repository() = RoomBookRepository(source, store, api, ApplicationScope(backgroundScope))
+    private fun TestScope.repository() = RoomBookRepository(local, api, ApplicationScope(backgroundScope))
 
     private suspend fun RoomBookRepository.shelfIds() = shelf.first().books.map { it.id.value }
 
@@ -133,7 +133,7 @@ class RoomBookRepositoryTest {
             val refresh = async { repository.refresh() }
             runCurrent()
 
-            store.clear()
+            local.clear()
             gate?.complete(Unit)
 
             assertFalse(refresh.await())
@@ -150,7 +150,7 @@ class RoomBookRepositoryTest {
             val old = async { repository.refresh() }
             runCurrent()
 
-            store.clear()
+            local.clear()
             listAnswer = "[${bookJson("next-user")}]"
             val new = async { repository.refresh() }
             runCurrent()
@@ -172,8 +172,8 @@ class RoomBookRepositoryTest {
             val late = async { repository.refreshBook(BookId("a")) }
             runCurrent()
 
-            store.clear()
-            store.write(store.currentGeneration()) { replaceBooks(listOf(entity("a", title = "Book of the next user"))) }
+            local.clear()
+            local.write(local.currentGeneration()) { replaceBooks(listOf(entity("a", title = "Book of the next user"))) }
             gate?.complete(Unit)
             late.await()
 
@@ -208,7 +208,7 @@ class RoomBookRepositoryTest {
             repository.refresh()
             dao.failDeletes = true
 
-            store.clear()
+            local.clear()
             assertEquals(Shelf(), repository.shelf.first())
 
             listAnswer = "[${bookJson("next-user")}]"
@@ -226,7 +226,7 @@ class RoomBookRepositoryTest {
             backgroundScope.launch { repository.shelf.toList(shelves) }
             runCurrent()
 
-            store.clear()
+            local.clear()
             listAnswer = "[${bookJson("a")}]"
             repository.refresh()
             runCurrent()
@@ -244,7 +244,7 @@ class RoomBookRepositoryTest {
             runCurrent()
             dao.failDeletes = true
 
-            store.clear()
+            local.clear()
             gate?.complete(Unit)
 
             assertFalse(refresh.await())
@@ -255,9 +255,9 @@ class RoomBookRepositoryTest {
     fun aClearThatFailsOnTheNewDatabaseTooIsReported() =
         runTest {
             dao.failDeletes = true
-            source.failAfterRecreate = true
+            daos.failAfterRecreate = true
 
-            assertFails { store.clear() }
+            assertFails { local.clear() }
         }
 
     @Test
@@ -327,7 +327,7 @@ class RoomBookRepositoryTest {
             repository.refresh()
             assertEquals(SortOrder.TITLE, repository.shelf.first().sortOrder)
 
-            store.clear()
+            local.clear()
             assertEquals(SortOrder.RECENTLY_ADDED, repository.shelf.first().sortOrder)
         }
 }

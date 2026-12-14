@@ -65,7 +65,7 @@ Rules:
 - Koin collects every `@Singleton` destination; there are no lists to maintain.
 - Keep `ScreenViewModel` small. No loading, error or retry handling in it; that belongs in use cases or helpers.
 - Local-first ([ADR-004](docs/adr/004-local-first.md)): ViewModels read data from database flows (`collectIntoState`), never straight from the API.
-- The user's data on the device must go when the session ends. A new store joins `StoredUserData.clear()` (`data.local`), and it drops writes that were started before the clear, like `BookStore` does. The cover cache is the exception: a download that ends during a sign-out can stay until the next start or sign-in clears it.
+- The user's data on the device must go when the session ends. A new store joins `StoredUserData.clear()` (`data.local`), and it drops writes that were started before the clear, like `BookLocalDataSource` does. The cover cache is the exception: a download that ends during a sign-out can stay until the next start or sign-in clears it.
 - After a change to a Room `@Entity`, raise the `version` in `BookDatabase`. There are no migrations: the database starts empty and reloads.
 
 ## Design system

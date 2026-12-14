@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.data.local
 
-import com.sauerwein.booktracker.data.book.BookStore
+import com.sauerwein.booktracker.data.book.BookLocalDataSource
 import com.sauerwein.booktracker.data.cover.CoverCache
 import org.koin.core.annotation.Singleton
 
@@ -11,7 +11,7 @@ internal interface LocalUserData {
 
 @Singleton
 internal class StoredUserData(
-    private val books: BookStore,
+    private val books: BookLocalDataSource,
     private val covers: CoverCache,
 ) : LocalUserData {
     override suspend fun clear() = clearAll(books::clear, covers::clear)
