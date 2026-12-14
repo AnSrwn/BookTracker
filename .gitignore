@@ -5,5 +5,5 @@
 .claude/settings.local.json
 .claude/worktrees/
 
-### Code review notes (local only) ###
-work/code-review/
+### Working notes: requirements and code reviews (local only) ###
+work/
