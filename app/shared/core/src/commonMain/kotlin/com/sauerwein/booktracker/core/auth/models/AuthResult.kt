@@ -1,4 +1,4 @@
-package com.sauerwein.booktracker.core.auth
+package com.sauerwein.booktracker.core.auth.models
 
 enum class AuthResult {
     SUCCESS,

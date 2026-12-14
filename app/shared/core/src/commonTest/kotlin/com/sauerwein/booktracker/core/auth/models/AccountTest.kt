@@ -1,4 +1,4 @@
-package com.sauerwein.booktracker.core.auth
+package com.sauerwein.booktracker.core.auth.models
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

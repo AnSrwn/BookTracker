@@ -1,12 +1,12 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.shelf
 
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.BookKind
 import com.sauerwein.booktracker.core.book.BookRepository
-import com.sauerwein.booktracker.core.book.RefreshState
-import com.sauerwein.booktracker.core.book.Shelf
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.RefreshState
+import com.sauerwein.booktracker.core.book.models.Shelf
+import com.sauerwein.booktracker.core.book.models.SortOrder
 import com.sauerwein.booktracker.core.book.usecases.ArrangeBooksUseCase
 import com.sauerwein.booktracker.core.book.usecases.ObserveRefreshStateUseCase
 import com.sauerwein.booktracker.core.book.usecases.ObserveShelfUseCase

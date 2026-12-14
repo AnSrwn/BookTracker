@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.data.book
 
-import com.sauerwein.booktracker.core.book.BookId
+import com.sauerwein.booktracker.core.book.models.BookId
 import com.sauerwein.booktracker.data.auth.respondJson
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpHeaders

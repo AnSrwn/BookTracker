@@ -1,10 +1,10 @@
 package com.sauerwein.booktracker.data.auth
 
 import com.sauerwein.booktracker.core.auth.AuthRepository
-import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.SessionState
-import com.sauerwein.booktracker.core.auth.SignInKind
-import com.sauerwein.booktracker.core.auth.SignInRequest
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SessionState
+import com.sauerwein.booktracker.core.auth.models.SignInKind
+import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.AppFlavor

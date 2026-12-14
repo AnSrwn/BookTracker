@@ -10,9 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.BookKind
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.BookKind
 import com.sauerwein.booktracker.ui.common.languageName
 import com.sauerwein.booktracker.ui.designsystem.component.BodyText
 import com.sauerwein.booktracker.ui.designsystem.component.BookCover

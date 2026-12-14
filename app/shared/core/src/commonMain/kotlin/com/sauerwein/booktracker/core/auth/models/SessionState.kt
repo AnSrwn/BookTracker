@@ -1,4 +1,4 @@
-package com.sauerwein.booktracker.core.auth
+package com.sauerwein.booktracker.core.auth.models
 
 sealed interface SessionState {
     /** The stored session has not been read yet, right after the app starts. */

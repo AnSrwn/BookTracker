@@ -1,4 +1,4 @@
-package com.sauerwein.booktracker.core.auth
+package com.sauerwein.booktracker.core.auth.models
 
 /** The signed-in user as Keycloak's ID token describes them. First and last name are optional there. */
 data class Account(

@@ -1,8 +1,8 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.shelf
 
 import androidx.lifecycle.viewModelScope
-import com.sauerwein.booktracker.core.book.RefreshState
-import com.sauerwein.booktracker.core.book.Shelf
+import com.sauerwein.booktracker.core.book.models.RefreshState
+import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.usecases.ArrangeBooksUseCase
 import com.sauerwein.booktracker.core.book.usecases.ObserveRefreshStateUseCase
 import com.sauerwein.booktracker.core.book.usecases.ObserveShelfUseCase

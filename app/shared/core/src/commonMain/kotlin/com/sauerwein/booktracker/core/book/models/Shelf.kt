@@ -1,4 +1,4 @@
-package com.sauerwein.booktracker.core.book
+package com.sauerwein.booktracker.core.book.models
 
 /** The user's books as stored on the device. */
 data class Shelf(

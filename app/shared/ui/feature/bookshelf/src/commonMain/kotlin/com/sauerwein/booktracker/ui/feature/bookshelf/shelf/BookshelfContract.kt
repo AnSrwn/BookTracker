@@ -1,8 +1,8 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.shelf
 
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.SortOrder
 
 data class BookshelfState(
     val content: BookshelfContentState = BookshelfContentState.Starting,

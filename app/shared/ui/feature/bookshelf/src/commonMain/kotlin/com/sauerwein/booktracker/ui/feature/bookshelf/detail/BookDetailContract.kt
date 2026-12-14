@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.detail
 
-import com.sauerwein.booktracker.core.book.Book
+import com.sauerwein.booktracker.core.book.models.Book
 
 data class BookDetailState(
     /** Null for the moment it takes to read the book from the device. */

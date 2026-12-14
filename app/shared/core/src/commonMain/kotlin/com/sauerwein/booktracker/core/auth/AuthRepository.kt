@@ -1,5 +1,9 @@
 package com.sauerwein.booktracker.core.auth
 
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SessionState
+import com.sauerwein.booktracker.core.auth.models.SignInKind
+import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import kotlinx.coroutines.flow.StateFlow
 
 interface AuthRepository {

@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.data.book
 
-import com.sauerwein.booktracker.core.book.RefreshState
+import com.sauerwein.booktracker.core.book.models.RefreshState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

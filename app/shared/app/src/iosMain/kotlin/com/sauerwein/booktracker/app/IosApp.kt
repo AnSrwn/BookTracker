@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
-import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.models.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.data.platform.IosSecureStore
 import com.sauerwein.booktracker.data.platform.IosSettingsStore

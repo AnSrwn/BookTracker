@@ -66,6 +66,23 @@ class ArchitectureTest {
             }
     }
 
+    /** Like the backend: the area package shows the repository, its models lie in `core.<area>.models`. */
+    @Test
+    fun coreKeepsModelsApartFromRepositories() {
+        val coreFiles = files.filter { it.packageName().isIn(CORE) }
+
+        coreFiles
+            .filter { it.isInCoreAreaPackage() }
+            .assertTrue { file ->
+                file.classes(includeNested = false).isEmpty() &&
+                    file.objects(includeNested = false).isEmpty() &&
+                    file.interfaces(includeNested = false).all { it.name.endsWith("Repository") }
+            }
+        coreFiles
+            .filter { it.packageName().endsWith(".models") }
+            .assertTrue { file -> file.topLevelTypeNames().none { it.endsWith("Repository") || it.endsWith("UseCase") } }
+    }
+
     @Test
     fun koinModulesAndTheKoinApplicationLiveInDiPackages() {
         Konsist
@@ -312,6 +329,12 @@ class ArchitectureTest {
     }
 
     private fun KoFileDeclaration.packageName() = packagee?.name.orEmpty()
+
+    /** `core.<area>` itself, not `di` or the packages below an area. */
+    private fun KoFileDeclaration.isInCoreAreaPackage(): Boolean {
+        val area = packageName().removePrefix("$CORE.")
+        return packageName().startsWith("$CORE.") && '.' !in area && area != "di"
+    }
 
     private fun KoFileDeclaration.isInScreenPackage() = isScreenPackage(packageName())
 

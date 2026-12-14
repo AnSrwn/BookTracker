@@ -57,7 +57,7 @@ flowchart TD
 Three layers, `core`, `data` and `ui`, plus the umbrella `app` ([ADR-002](adr/002-module-layout.md)):
 
 - `ui` → `core`, `data` → `core`. `ui` never sees `data`; only `app` knows every module.
-- `core` is pure Kotlin with coroutines and Koin annotations (its use cases are `@Factory`). Use cases and repository interfaces live here; `data` implements the interfaces. Gradle enforces this: `core` gets no Compose, Ktor or Room.
+- `core` is pure Kotlin with coroutines and Koin annotations (its use cases are `@Factory`). Use cases and repository interfaces live here; `data` implements the interfaces. Each area has its repository interface in `core.<area>`, its models in `core.<area>.models` and its use cases in `core.<area>.usecases`. Gradle enforces this: `core` gets no Compose, Ktor or Room.
 - Features never depend on each other. They navigate through the keys in `ui/navigation`.
 - Konsist tests (`ArchitectureTest` in `shared/app`) check the imports: no feature imports another feature, nothing under `ui` imports `data`, `core` imports no other layer.
 - ViewModels call use cases, never `data` directly.

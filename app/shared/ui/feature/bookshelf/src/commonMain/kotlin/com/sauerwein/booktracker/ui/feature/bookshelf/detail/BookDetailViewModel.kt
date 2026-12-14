@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.detail
 
 import androidx.lifecycle.viewModelScope
-import com.sauerwein.booktracker.core.book.BookId
+import com.sauerwein.booktracker.core.book.models.BookId
 import com.sauerwein.booktracker.core.book.usecases.ObserveBookUseCase
 import com.sauerwein.booktracker.core.book.usecases.RefreshBookUseCase
 import com.sauerwein.booktracker.ui.common.ScreenViewModel

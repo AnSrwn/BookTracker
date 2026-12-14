@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.core.book.usecases
 
 import com.sauerwein.booktracker.core.book.BookRepository
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.SortOrder
 import org.koin.core.annotation.Factory
 
 @Factory

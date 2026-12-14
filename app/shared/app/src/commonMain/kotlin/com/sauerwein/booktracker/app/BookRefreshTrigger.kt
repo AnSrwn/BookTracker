@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.app
 
-import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.models.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.core.book.usecases.RefreshBooksUseCase
 import com.sauerwein.booktracker.data.ApplicationScope

@@ -1,10 +1,10 @@
 package com.sauerwein.booktracker.data.book
 
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.BookKind
-import com.sauerwein.booktracker.core.book.Shelf
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.Shelf
+import com.sauerwein.booktracker.core.book.models.SortOrder
 
 internal fun BookDto.toEntity(position: Int) =
     BookEntity(

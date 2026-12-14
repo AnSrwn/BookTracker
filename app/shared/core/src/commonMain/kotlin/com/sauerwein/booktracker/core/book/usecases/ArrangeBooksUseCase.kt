@@ -1,10 +1,10 @@
 package com.sauerwein.booktracker.core.book.usecases
 
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.Shelf
-import com.sauerwein.booktracker.core.book.SortOrder
 import com.sauerwein.booktracker.core.book.foldForComparison
 import com.sauerwein.booktracker.core.book.foldWithUmlautsWrittenOut
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.Shelf
+import com.sauerwein.booktracker.core.book.models.SortOrder
 import org.koin.core.annotation.Factory
 
 /** Puts the books of a shelf in its sort order and keeps those that match a search. */

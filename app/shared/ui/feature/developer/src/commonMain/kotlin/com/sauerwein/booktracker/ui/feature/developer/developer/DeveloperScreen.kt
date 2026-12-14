@@ -8,7 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.sauerwein.booktracker.core.server.Server
+import com.sauerwein.booktracker.core.server.models.Server
 import com.sauerwein.booktracker.ui.designsystem.component.BodyText
 import com.sauerwein.booktracker.ui.designsystem.component.ConfirmDialog
 import com.sauerwein.booktracker.ui.designsystem.component.OverlineText

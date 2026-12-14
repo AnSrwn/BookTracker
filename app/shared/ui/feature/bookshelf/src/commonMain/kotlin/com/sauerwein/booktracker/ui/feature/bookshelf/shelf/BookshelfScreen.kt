@@ -17,10 +17,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.BookKind
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.SortOrder
 import com.sauerwein.booktracker.ui.designsystem.component.BookRow
 import com.sauerwein.booktracker.ui.designsystem.component.IconSet
 import com.sauerwein.booktracker.ui.designsystem.component.LoadingState

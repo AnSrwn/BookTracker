@@ -38,6 +38,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 - Features never depend on each other. To open a screen of another tab's feature, navigate to its key. To switch to another tab, call `navigator.openTab(AppTab.X)`.
 - Konsist tests in `shared/app/src/androidHostTest/.../ArchitectureTest.kt` enforce these import rules. Add a rule there when you add one here.
 - ViewModels call use cases from `core`, never `data` directly.
+- Models lie in `core.<area>.models` (e.g. `core.book.models.Book`), like in the backend. Directly in `core.<area>` is only the repository interface, plus helper functions. Konsist checks it.
 - One class per use case, like the backend: `@Factory class XUseCase` with an `operator fun invoke`, in its own file `XUseCase.kt` in `core.<area>.usecases` (e.g. `core.auth.usecases.SignOutUseCase`). Konsist checks it.
 - A new feature module: add it to `settings.gradle.kts`, as a dependency of `shared/app`, and give it `di/<Feature>Module.kt`. Koin finds its module, destinations and ViewModels on its own. Without the `shared/app` dependency iOS never sees it.
 - Package = module path: `shared/ui/feature/bookshelf` is `com.sauerwein.booktracker.ui.feature.bookshelf`.

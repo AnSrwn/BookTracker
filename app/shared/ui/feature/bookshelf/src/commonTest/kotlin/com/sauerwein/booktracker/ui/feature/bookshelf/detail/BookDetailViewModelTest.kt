@@ -1,9 +1,9 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf.detail
 
-import com.sauerwein.booktracker.core.book.Book
-import com.sauerwein.booktracker.core.book.BookId
-import com.sauerwein.booktracker.core.book.BookKind
-import com.sauerwein.booktracker.core.book.Shelf
+import com.sauerwein.booktracker.core.book.models.Book
+import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.usecases.ObserveBookUseCase
 import com.sauerwein.booktracker.core.book.usecases.RefreshBookUseCase
 import com.sauerwein.booktracker.ui.feature.bookshelf.FakeBookRepository

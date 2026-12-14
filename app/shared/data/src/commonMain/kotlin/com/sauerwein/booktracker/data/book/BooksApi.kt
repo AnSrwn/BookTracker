@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.data.book
 
-import com.sauerwein.booktracker.core.book.BookId
+import com.sauerwein.booktracker.core.book.models.BookId
 import com.sauerwein.booktracker.data.api.ApiHttpClient
 import org.koin.core.annotation.Singleton
 

@@ -1,8 +1,8 @@
 package com.sauerwein.booktracker.data.server
 
 import com.sauerwein.booktracker.core.auth.AuthRepository
-import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.core.server.ServerRepository
+import com.sauerwein.booktracker.core.server.models.Server
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.CurrentEnvironment

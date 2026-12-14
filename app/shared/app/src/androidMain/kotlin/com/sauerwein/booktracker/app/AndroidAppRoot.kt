@@ -24,7 +24,7 @@ import com.sauerwein.booktracker.app.resources.Res
 import com.sauerwein.booktracker.app.resources.tab_account
 import com.sauerwein.booktracker.app.resources.tab_add_book
 import com.sauerwein.booktracker.app.resources.tab_bookshelf
-import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.models.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
 import com.sauerwein.booktracker.ui.common.signin.SignInBrowserHost

@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.data.book
 
-import com.sauerwein.booktracker.core.book.BookKind
-import com.sauerwein.booktracker.core.book.SortOrder
+import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.SortOrder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

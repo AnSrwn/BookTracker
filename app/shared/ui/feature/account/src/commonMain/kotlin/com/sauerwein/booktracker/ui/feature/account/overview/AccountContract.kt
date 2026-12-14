@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.ui.feature.account.overview
 
-import com.sauerwein.booktracker.core.auth.Account
+import com.sauerwein.booktracker.core.auth.models.Account
 
 data class AccountState(
     /** Null only until the session is read; the tabs show only while someone is signed in. */
