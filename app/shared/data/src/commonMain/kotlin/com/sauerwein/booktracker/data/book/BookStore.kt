@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.annotation.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The only writer of the book tables. Each [clear] starts a new generation, and a write for an older
@@ -14,7 +15,7 @@ import org.koin.core.annotation.Singleton
  */
 @Singleton
 internal class BookStore(
-    private val dao: BookDao,
+    private val source: BookDaoSource,
 ) {
     private val mutex = Mutex()
 
@@ -34,7 +35,7 @@ internal class BookStore(
     ): Boolean =
         mutex.withLock {
             if (generation != this.generation) return false
-            dao.change()
+            source.dao.value.change()
             true
         }
 
@@ -49,7 +50,16 @@ internal class BookStore(
         mutex.withLock {
             generation++
             mutableRefreshState.value = RefreshState.IDLE
-            dao.deleteAll()
+
+            try {
+                source.dao.value.deleteAll()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A damaged database would fail each time, and then nobody could sign in again
+                source.recreate()
+                source.dao.value.deleteAll()
+            }
         }
     }
 }

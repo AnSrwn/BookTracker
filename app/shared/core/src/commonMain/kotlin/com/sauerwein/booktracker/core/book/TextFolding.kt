@@ -18,6 +18,23 @@ internal fun String.foldForComparison(): String {
     return folded.toString()
 }
 
+/** Like [foldForComparison], but with German umlauts written out: "Bär" becomes "baer". */
+internal fun String.foldWithUmlautsWrittenOut(): String =
+    UMLAUTS
+        .fold(lowercase()) { text, (umlaut, letters) -> text.replace(umlaut, letters) }
+        .foldForComparison()
+
+// Each umlaut as one character and as base letter plus separate accent
+private val UMLAUTS =
+    listOf(
+        "\u00E4" to "ae",
+        "a\u0308" to "ae",
+        "\u00F6" to "oe",
+        "o\u0308" to "oe",
+        "\u00FC" to "ue",
+        "u\u0308" to "ue",
+    )
+
 private val COMBINING_ACCENTS = '̀'..'ͯ'
 
 private val BASE_LETTERS: Map<Char, String> =

@@ -9,12 +9,14 @@ import com.sauerwein.booktracker.core.book.SortOrder
 import com.sauerwein.booktracker.data.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.sync.Mutex
@@ -24,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @Singleton
 internal class RoomBookRepository(
-    private val dao: BookDao,
+    private val source: BookDaoSource,
     private val store: BookStore,
     private val api: BooksApi,
     private val scope: ApplicationScope,
@@ -34,23 +36,26 @@ internal class RoomBookRepository(
     private var inFlight: InFlightRefresh? = null
 
     override val shelf: Flow<Shelf> =
-        dao
-            .observeShelf()
-            .map { it?.toShelf() ?: Shelf() }
-            .retryReads {
-                // The screen then offers to try again
-                store.setRefreshState(store.currentGeneration(), RefreshState.FAILED)
-                emit(Shelf())
-            }.distinctUntilChanged()
+        readLatest { dao ->
+            dao
+                .observeShelf()
+                .map { it?.toShelf() ?: Shelf() }
+                .retryReads {
+                    // The screen then offers to try again
+                    store.setRefreshState(store.currentGeneration(), RefreshState.FAILED)
+                    emit(Shelf())
+                }
+        }
 
     override val refreshState: StateFlow<RefreshState> get() = store.refreshState
 
     override fun book(id: BookId): Flow<Book?> =
-        dao
-            .observeBook(id.value)
-            .map { it?.toBook() }
-            .retryReads()
-            .distinctUntilChanged()
+        readLatest { dao ->
+            dao
+                .observeBook(id.value)
+                .map { it?.toBook() }
+                .retryReads()
+        }
 
     override suspend fun refresh(): Boolean = startOrJoinRefresh().await()
 
@@ -104,6 +109,10 @@ internal class RoomBookRepository(
         } catch (_: Exception) {
             false
         }
+
+    /** Moves on to the new database if the old one is replaced, also while [retryReads] waits. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun <T> readLatest(read: (BookDao) -> Flow<T>): Flow<T> = source.dao.flatMapLatest(read).distinctUntilChanged()
 
     /** A database that cannot be read must not crash the app either, so this keeps trying. */
     private fun <T> Flow<T>.retryReads(onFailure: suspend FlowCollector<T>.() -> Unit = {}): Flow<T> =

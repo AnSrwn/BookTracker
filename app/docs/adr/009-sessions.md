@@ -8,7 +8,7 @@
   - At start the app reads the stored session without a network call. A fresh install starts signed out, also on iOS, where the Keychain survives a reinstall.
   - Sign out ends the session on the device at once, then revokes the refresh token at Keycloak (best effort). The next sign-in asks for the password again: `prompt=login` forces it, and the login browser keeps no Keycloak cookie (always on iOS, on Android where the browser supports ephemeral mode).
   - When a session ends, the app deletes the stored session, then clears the books and covers on the device, and only then shows "signed out". If clearing fails, the sign out still goes through.
-  - Every sign-in clears the local data again before it starts the new session, because data of an earlier user can still be there. If that fails, the sign-in fails.
+  - Every sign-in clears the local data again before it starts the new session, because data of an earlier user can still be there. A damaged database is deleted and created again. If clearing still fails, the sign-in fails.
   - Switching the server in the dev app signs out first.
   - The settings are in the realm files and in [`deployment.md`](../../../backend/docs/deployment.md#keycloak); live realms are changed by hand.
 

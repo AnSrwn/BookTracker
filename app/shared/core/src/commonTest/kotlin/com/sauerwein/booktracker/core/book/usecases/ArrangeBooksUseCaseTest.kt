@@ -89,6 +89,23 @@ class ArrangeBooksUseCaseTest {
     }
 
     @Test
+    fun theSearchFindsUmlautsAlsoWrittenOut() {
+        val books = listOf(book("Der Bär", "Herta Müller"), book("Other"))
+
+        listOf("bär", "bar", "baer", "BAER", "müller", "muller", "mueller", "baer muller").forEach { query ->
+            assertEquals(listOf("Der Bär"), titles(books, query), query)
+        }
+    }
+
+    @Test
+    fun anUmlautFindsTheWrittenOutSpelling() {
+        val books = listOf(book("Poems", "Karl Ernst von Baer"), book("Other"))
+
+        assertEquals(listOf("Poems"), titles(books, query = "bär"))
+        assertEquals(listOf("Poems"), titles(books, query = "ba\u0308r"))
+    }
+
+    @Test
     fun everyWordMustMatchInAnyOrder() {
         assertEquals(listOf("Momo"), titles(library, query = "ende momo"))
         assertEquals(emptyList(), titles(library, query = "momo zeh"))

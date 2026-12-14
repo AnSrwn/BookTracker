@@ -146,8 +146,9 @@ sequenceDiagram
 - `BookRefreshTrigger` (`shared/app`) refreshes when someone is signed in at start, after a sign-in, and when the app returns to the foreground (`AndroidApp.onStart`, `SceneDelegate.sceneWillEnterForeground`). These refreshes fail silently; only a pull shows a message.
 - If the database cannot be read, the shelf counts as not loaded and the refresh as failed, so the screen offers to try again. The repository keeps reading every few seconds.
 - The detail screen shows the stored book, then asks for `GET /books/{id}` and updates it. This request never adds a book to the shelf.
-- Search and sort run on the device (`ArrangeBooksUseCase`). Both ignore case and treat accented Latin letters like their base letter. The sort order is stored with the shelf.
+- Search and sort run on the device (`ArrangeBooksUseCase`). Both ignore case and treat accented Latin letters like their base letter. The search also finds umlauts written out, so "Baer" finds "Bär" and the other way round. The sort order is stored with the shelf.
 - `BookStore` is the only writer of the book tables. Clearing starts a new generation, and it drops writes that were started for an older one. So a late answer never brings back the books of the last user.
+- A database that cannot be cleared, for example a damaged one, is deleted and created again (`BookDatabaseFile`). Otherwise nobody could sign in anymore.
 - `LocalUserData.clear()` empties the database and the cover cache. `KeycloakAuthRepository` calls it when a session ends and before a new one starts ([ADR-009](adr/009-sessions.md)).
 - Covers come straight from the book sites. Coil loads them through a Ktor client without the access token (`CoverImageLoader`). If a site has no cover, the app asks again after a day (`CoverCacheStrategy`).
 

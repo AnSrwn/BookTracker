@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -27,7 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 
 class RoomBookRepositoryTest {
     private val dao = FakeBookDao()
-    private val store = BookStore(dao)
+    private val source = FakeBookDaoSource(dao)
+    private val store = BookStore(source)
 
     /** Null answers with a server error. */
     private var listAnswer: String? = "[]"
@@ -48,7 +50,7 @@ class RoomBookRepositoryTest {
             if (answer == null) respondError(HttpStatusCode.NotFound) else respondJson(answer)
         }
 
-    private fun TestScope.repository() = RoomBookRepository(dao, store, api, ApplicationScope(backgroundScope))
+    private fun TestScope.repository() = RoomBookRepository(source, store, api, ApplicationScope(backgroundScope))
 
     private suspend fun RoomBookRepository.shelfIds() = shelf.first().books.map { it.id.value }
 
@@ -196,6 +198,66 @@ class RoomBookRepositoryTest {
             advanceTimeBy(6.seconds)
 
             assertEquals(listOf("a"), shelves.last().books.map { it.id.value })
+        }
+
+    @Test
+    fun aDatabaseThatCannotBeClearedIsReplaced() =
+        runTest {
+            val repository = repository()
+            listAnswer = "[${bookJson("last-user")}]"
+            repository.refresh()
+            dao.failDeletes = true
+
+            store.clear()
+            assertEquals(Shelf(), repository.shelf.first())
+
+            listAnswer = "[${bookJson("next-user")}]"
+            assertTrue(repository.refresh())
+            assertEquals(listOf("next-user"), repository.shelfIds())
+        }
+
+    @Test
+    fun openScreensMoveOnToTheNewDatabaseAtOnce() =
+        runTest {
+            val repository = repository()
+            dao.failReads = true
+            dao.failDeletes = true
+            val shelves = mutableListOf<Shelf>()
+            backgroundScope.launch { repository.shelf.toList(shelves) }
+            runCurrent()
+
+            store.clear()
+            listAnswer = "[${bookJson("a")}]"
+            repository.refresh()
+            runCurrent()
+
+            assertEquals(listOf("a"), shelves.last().books.map { it.id.value })
+        }
+
+    @Test
+    fun aLateAnswerDoesNotReachTheNewDatabase() =
+        runTest {
+            val repository = repository()
+            gate = CompletableDeferred()
+            listAnswer = "[${bookJson("a")}]"
+            val refresh = async { repository.refresh() }
+            runCurrent()
+            dao.failDeletes = true
+
+            store.clear()
+            gate?.complete(Unit)
+
+            assertFalse(refresh.await())
+            assertEquals(Shelf(), repository.shelf.first())
+        }
+
+    @Test
+    fun aClearThatFailsOnTheNewDatabaseTooIsReported() =
+        runTest {
+            dao.failDeletes = true
+            source.failAfterRecreate = true
+
+            assertFails { store.clear() }
         }
 
     @Test

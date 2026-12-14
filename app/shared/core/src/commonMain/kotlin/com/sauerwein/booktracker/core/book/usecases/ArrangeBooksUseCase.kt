@@ -4,6 +4,7 @@ import com.sauerwein.booktracker.core.book.Book
 import com.sauerwein.booktracker.core.book.Shelf
 import com.sauerwein.booktracker.core.book.SortOrder
 import com.sauerwein.booktracker.core.book.foldForComparison
+import com.sauerwein.booktracker.core.book.foldWithUmlautsWrittenOut
 import org.koin.core.annotation.Factory
 
 /** Puts the books of a shelf in its sort order and keeps those that match a search. */
@@ -15,11 +16,11 @@ class ArrangeBooksUseCase {
     ): List<Book> = shelf.books.matching(query).sortedFor(shelf.sortOrder)
 
     private fun List<Book>.matching(query: String): List<Book> {
-        val words = query.foldForComparison().split(WHITESPACE).filter { it.isNotEmpty() }
+        val words = query.split(WHITESPACE).filter { it.isNotEmpty() }.map(::SearchText)
         if (words.isEmpty()) return this
 
         return filter { book ->
-            val text = (listOf(book.title) + book.authors).joinToString("\n").foldForComparison()
+            val text = SearchText((listOf(book.title) + book.authors).joinToString("\n"))
             words.all { it in text }
         }
     }
@@ -37,6 +38,16 @@ class ArrangeBooksUseCase {
         map { book -> text(book)?.foldForComparison() to book }
             .sortedWith(compareBy(nullsLast()) { (folded, _) -> folded })
             .map { (_, book) -> book }
+
+    /** "Bär" is found as "bar" and as "baer", and finds both. */
+    private class SearchText(
+        text: String,
+    ) {
+        private val plain = text.foldForComparison()
+        private val writtenOut = text.foldWithUmlautsWrittenOut()
+
+        operator fun contains(part: SearchText): Boolean = part.plain in plain || part.writtenOut in writtenOut
+    }
 
     private companion object {
         val WHITESPACE = Regex("\\s+")

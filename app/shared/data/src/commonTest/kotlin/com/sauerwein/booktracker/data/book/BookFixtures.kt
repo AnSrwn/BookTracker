@@ -19,6 +19,7 @@ internal class FakeBookDao : BookDao {
 
     var failWrites = false
     var failReads = false
+    var failDeletes = false
 
     override fun observeShelf(): Flow<ShelfWithBooks?> =
         // Reversed, because the database promises no order for the books
@@ -48,11 +49,27 @@ internal class FakeBookDao : BookDao {
     }
 
     override suspend fun deleteShelf() {
+        check(!failDeletes) { "Damaged file" }
         shelf.value = null
     }
 
     override suspend fun deleteBooks() {
+        check(!failDeletes) { "Damaged file" }
         books.value = emptyMap()
+    }
+}
+
+/** Starts with [first]; each [recreate] moves on to a new, empty [FakeBookDao]. */
+internal class FakeBookDaoSource(
+    first: FakeBookDao,
+) : BookDaoSource {
+    override val dao = MutableStateFlow<BookDao>(first)
+
+    /** The new database is broken too. */
+    var failAfterRecreate = false
+
+    override suspend fun recreate() {
+        dao.value = FakeBookDao().also { it.failDeletes = failAfterRecreate }
     }
 }
 
