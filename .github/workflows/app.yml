@@ -136,7 +136,8 @@ jobs:
           path: app/**/build/reports/tests/
           if-no-files-found: ignore
 
-  # The one check the branch rule requires. Skipped jobs pass, failed and cancelled ones do not.
+  # The one check the branch rule requires. A job the change needs has to succeed; any other result
+  # fails, because a job that never got a runner reports neither "failure" nor "cancelled".
   app-checks:
     name: App checks
     needs: [changes, lint, android, ios]
@@ -145,9 +146,25 @@ jobs:
     steps:
       - name: Check the results
         env:
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          CHANGES: ${{ needs.changes.result }}
+          LINT: ${{ needs.lint.result }}
+          LINT_NEEDED: ${{ needs.changes.outputs.lint == 'true' }}
+          ANDROID: ${{ needs.android.result }}
+          ANDROID_NEEDED: ${{ needs.changes.outputs.android != 'none' }}
+          IOS: ${{ needs.ios.result }}
+          IOS_NEEDED: ${{ needs.changes.outputs.ios == 'true' }}
         run: |
-          if [[ $FAILED == true ]]; then
-            echo "::error::An app check failed or was cancelled"
-            exit 1
-          fi
+          failed=false
+          # require <job> <result> <needed>
+          require() {
+            if [[ $2 == success || ($3 == false && $2 == skipped) ]]; then
+              return
+            fi
+            echo "::error::The $1 job did not succeed (result: ${2:-none})"
+            failed=true
+          }
+          require changes "$CHANGES" true
+          require lint "$LINT" "$LINT_NEEDED"
+          require android "$ANDROID" "$ANDROID_NEEDED"
+          require ios "$IOS" "$IOS_NEEDED"
+          [[ $failed == false ]]
