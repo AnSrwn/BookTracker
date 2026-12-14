@@ -22,5 +22,6 @@
   - ➕ Konsist checks that modules lie in `.di` packages and that every root module carries all three annotations.
   - ➖ The library modules cannot check the full graph; only `shared/app`, where `startKoin` is, does (expected, the plugin says "validation skipped" there).
   - ⚠ Two mistakes compile and only fail at runtime: a module without `@Configuration` (skipped by discovery) and a destination without `@Singleton` (never collected). Konsist rules catch both; they were verified with deliberate violations.
-  - ↪ The start function has no platform hook yet (`androidContext`). It comes with Room in the bookshelf step.
+  - Room needs KSP, so `shared/data` has a KSP step. It runs only the Room compiler; Koin stays on its compiler plugin.
+  - Koin gets no `androidContext`. The platform builds what needs the context before Koin starts and passes it in as `PlatformServices`, for example the path of the database.
   - ⚠ Kotlin 2.4.21 is newer than the plugin's verified versions (up to 2.4.20 in 1.2.3); it builds with a warning. Update the plugin when a release lists the Kotlin version.

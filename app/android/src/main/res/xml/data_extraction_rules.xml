@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The session is encrypted with a Keystore key that stays on this device, so it never moves. -->
+<!-- The session is encrypted with a Keystore key that stays on this device, so it never moves.
+     The books stay too: they belong to that session, and the backend has them anyway. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="booktracker_secure.xml" />
+        <exclude domain="database" path="booktracker.db" />
+        <exclude domain="database" path="booktracker.db-wal" />
+        <exclude domain="database" path="booktracker.db-shm" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="booktracker_secure.xml" />
+        <exclude domain="database" path="booktracker.db" />
+        <exclude domain="database" path="booktracker.db-wal" />
+        <exclude domain="database" path="booktracker.db-shm" />
     </device-transfer>
 </data-extraction-rules>

@@ -14,5 +14,5 @@
   - ➕ iOS 17–25 shows the classic tab bar with the same code.
   - ➖ Top bars are Compose. On iOS 26+ their buttons are native UIKit glass buttons inside the Compose bar (`BarButton`, ADR-008); the title stays Compose and there is no native swipe-back.
   - ➖ Compose dialogs and bottom sheets sit under the native tab bar: the scrim does not cover it and it stays tappable.
-  - ➖ Each tab is its own Compose root. Switching tabs from Kotlin needs a bridge to Swift, added with the first feature that needs it.
+  - ➖ Each tab is its own Compose root. Switching tabs from Kotlin needs a bridge to Swift (`Navigator.openTab` → `IosApp.observeTabRequests`).
   - ↪ A fully native shell stays possible later: the screens do not change, only the shell around them.

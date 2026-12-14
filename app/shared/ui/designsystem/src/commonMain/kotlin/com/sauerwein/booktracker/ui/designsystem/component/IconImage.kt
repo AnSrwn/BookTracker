@@ -29,6 +29,7 @@ import com.sauerwein.booktracker.ui.designsystem.resources.ic_info
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_scan
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_search
 import com.sauerwein.booktracker.ui.designsystem.resources.ic_sign_out
+import com.sauerwein.booktracker.ui.designsystem.resources.ic_sort
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
 import com.sauerwein.booktracker.ui.designsystem.theme.Sizes
 import org.jetbrains.compose.resources.DrawableResource
@@ -58,6 +59,8 @@ object IconSet {
     val AddBookSelected = IconToken(Res.drawable.ic_add_book_filled, "plus.circle.fill")
     val Account = IconToken(Res.drawable.ic_account_outlined, "person.crop.circle")
     val AccountSelected = IconToken(Res.drawable.ic_account, "person.crop.circle.fill")
+    val OpenBook = IconToken(Res.drawable.ic_bookshelf, "book")
+    val Sort = IconToken(Res.drawable.ic_sort, "arrow.up.arrow.down")
     val Info = IconToken(Res.drawable.ic_info, "info.circle")
     val SignOut = IconToken(Res.drawable.ic_sign_out, "rectangle.portrait.and.arrow.right")
     val Developer = IconToken(Res.drawable.ic_developer, "chevron.left.forwardslash.chevron.right")
@@ -118,6 +121,8 @@ private fun IconSetPreview() =
                 IconSet.AddBookSelected,
                 IconSet.Account,
                 IconSet.AccountSelected,
+                IconSet.OpenBook,
+                IconSet.Sort,
             ).forEach { IconImage(it, contentDescription = null) }
         }
     }

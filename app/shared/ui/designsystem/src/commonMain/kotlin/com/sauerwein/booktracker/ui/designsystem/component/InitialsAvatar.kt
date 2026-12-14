@@ -32,7 +32,7 @@ fun InitialsAvatar(
     ) {
         Text(
             text = initials,
-            style = BookTrackerTheme.typography.headlineSmall,
+            style = BookTrackerTheme.typography.title,
             color = colors.onPrimaryContainer,
             maxLines = 1,
         )

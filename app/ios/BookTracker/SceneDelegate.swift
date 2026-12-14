@@ -28,6 +28,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         sessionSubscription = nil
     }
 
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        IosApp.shared.onForeground()
+    }
+
     // A new tab bar per sign-in, so no screen or state of the last user stays
     private func showRoot(signedIn: Bool) {
         guard let window else { return }

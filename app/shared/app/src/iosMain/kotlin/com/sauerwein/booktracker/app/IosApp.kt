@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
-import com.sauerwein.booktracker.app.di.initKoin
 import com.sauerwein.booktracker.core.auth.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.data.platform.IosSecureStore
 import com.sauerwein.booktracker.data.platform.IosSettingsStore
 import com.sauerwein.booktracker.data.platform.PlatformServices
+import com.sauerwein.booktracker.data.platform.iosLocalFiles
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
 import com.sauerwein.booktracker.ui.common.signin.SignInBrowserHost
 import com.sauerwein.booktracker.ui.designsystem.theme.BookTrackerTheme
@@ -33,10 +33,10 @@ object IosApp {
     fun start(
         flavorId: String,
         versionName: String,
-    ) = initKoin(
+    ) = startSharedApp(
         flavorId = flavorId,
         versionName = versionName,
-        platform = PlatformServices(IosSecureStore(), IosSettingsStore()),
+        platform = PlatformServices(IosSecureStore(), IosSettingsStore(), iosLocalFiles()),
     )
 
     /**
@@ -56,6 +56,16 @@ object IosApp {
             }
 
         return Subscription(job)
+    }
+
+    /** Call when the app comes back to the foreground. */
+    fun onForeground() = KoinPlatform.getKoin().get<BookRefreshTrigger>().onForeground()
+
+    /** Calls [onRequest] on the main thread with the position of the tab a screen wants to open. */
+    fun observeTabRequests(onRequest: (Int) -> Unit): Subscription {
+        val requests = KoinPlatform.getKoin().get<TabRequests>().requests
+
+        return Subscription(MainScope().launch { requests.collect { onRequest(it.ordinal) } })
     }
 
     fun welcomeViewController(): UIViewController =

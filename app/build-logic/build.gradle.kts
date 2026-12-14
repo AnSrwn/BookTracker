@@ -8,4 +8,5 @@ dependencies {
     implementation(libs.android.gradle.plugin)
     // implementation, not compileOnly: convention plugins apply it by id
     implementation(libs.koin.compiler.gradle.plugin)
+    implementation(libs.ksp.gradle.plugin)
 }

@@ -7,6 +7,7 @@ import com.sauerwein.booktracker.ui.navigation.BookDetailKey
 import com.sauerwein.booktracker.ui.navigation.Navigator
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.Singleton
+import org.koin.core.parameter.parametersOf
 
 @Singleton
 internal class BookDetailDestination : ScreenDestination<BookDetailKey>(BookDetailKey::class) {
@@ -16,12 +17,12 @@ internal class BookDetailDestination : ScreenDestination<BookDetailKey>(BookDeta
         navigator: Navigator,
     ) {
         ScreenHost(
-            viewModel = koinViewModel<BookDetailViewModel>(),
+            viewModel = koinViewModel<BookDetailViewModel> { parametersOf(key.bookId) },
             onEffect = { effect ->
                 when (effect) {
                     BookDetailEffect.NavigateBack -> navigator.goBack()
                 }
             },
-        ) { _, onEvent -> BookDetailScreen(onEvent = onEvent) }
+        ) { state, onEvent -> BookDetailScreen(state = state, onEvent = onEvent) }
     }
 }

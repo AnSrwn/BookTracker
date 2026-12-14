@@ -1,7 +1,33 @@
 <resources>
-    <string name="bookshelf_title">Bookshelf</string>
-    <string name="bookshelf_body">Your books will appear here.</string>
-    <string name="bookshelf_open_sample">Open sample book</string>
-    <string name="book_detail_title">Book</string>
-    <string name="book_detail_body">Book details come with the bookshelf feature.</string>
+    <string name="bookshelf_title">My books</string>
+    <plurals name="bookshelf_count">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+    <string name="bookshelf_subtitle">%1$s · %2$s</string>
+    <string name="bookshelf_sort">Sort</string>
+    <string name="bookshelf_sort_title">Sort by</string>
+    <string name="bookshelf_sort_recently_added">Recently added</string>
+    <string name="bookshelf_sort_title_option">Title</string>
+    <string name="bookshelf_sort_author">Author</string>
+    <string name="bookshelf_search">Search your books</string>
+    <string name="bookshelf_loading">Loading your books</string>
+    <string name="bookshelf_failed_title">Couldn’t load your books</string>
+    <string name="bookshelf_failed_text">Check your connection, then try again.</string>
+    <string name="bookshelf_failed_action">Try again</string>
+    <string name="bookshelf_empty_title">Your shelf is empty</string>
+    <string name="bookshelf_empty_text">Scan a barcode or search to add your first book.</string>
+    <string name="bookshelf_empty_action">Add a book</string>
+    <string name="bookshelf_no_match_title">No books match “%1$s”</string>
+    <string name="bookshelf_no_match_text">Check the spelling. To find a new book, search all books.</string>
+    <string name="bookshelf_no_match_action">Search all books</string>
+    <string name="bookshelf_refresh_failed">Couldn’t refresh your books</string>
+    <string name="book_private">Private</string>
+    <string name="book_detail_publisher">Publisher</string>
+    <string name="book_detail_published">Published</string>
+    <string name="book_detail_pages">Pages</string>
+    <string name="book_detail_language">Language</string>
+    <string name="book_detail_isbn">ISBN</string>
+    <!-- Language of these texts, to name a book's language in it -->
+    <string name="texts_language">en</string>
 </resources>

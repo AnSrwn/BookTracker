@@ -4,4 +4,5 @@ package com.sauerwein.booktracker.data.platform
 class PlatformServices(
     val secureStore: SecureStore,
     val settingsStore: SettingsStore,
+    val localFiles: LocalFiles,
 )

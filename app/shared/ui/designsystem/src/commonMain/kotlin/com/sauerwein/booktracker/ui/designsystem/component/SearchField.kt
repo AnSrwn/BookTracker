@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import com.sauerwein.booktracker.ui.designsystem.preview.PreviewSurface
@@ -29,15 +30,18 @@ class SearchFieldAction(
     val enabled: Boolean = true,
 )
 
+/** Leave out [onSearch] if the results already change while the user types; the search key then only closes the keyboard. */
 @Composable
 fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
     action: SearchFieldAction? = null,
 ) {
+    val focusManager = LocalFocusManager.current
+
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -59,8 +63,15 @@ fun SearchField(
             }
         },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        // iOS applies its correction on the search key, so a partial word would become another word
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions =
+            KeyboardActions(
+                onSearch = {
+                    focusManager.clearFocus()
+                    onSearch()
+                },
+            ),
         shape = BookTrackerTheme.shapes.full,
         colors = fieldColors(),
     )

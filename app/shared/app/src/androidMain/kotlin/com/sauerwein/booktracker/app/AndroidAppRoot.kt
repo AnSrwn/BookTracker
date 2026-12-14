@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -74,6 +75,9 @@ private fun Tabs() {
     // Without key(tab) the calls from this loop would share remembered state and ViewModel stores.
     val tabs = AppTab.entries.associateWith { tab -> key(tab) { rememberStackState(tab.rootKey) } }
     val current = tabs.getValue(selectedTab)
+
+    val tabRequests = koinInject<TabRequests>()
+    LaunchedEffect(tabRequests) { tabRequests.requests.collect { selectedTab = it } }
 
     // Back on the root of another tab returns to the bookshelf, as Material navigation expects
     BackHandler(enabled = selectedTab != AppTab.BOOKSHELF && current.backStack.size == 1) {

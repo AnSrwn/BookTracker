@@ -2,6 +2,7 @@ plugins {
     id("booktracker.kmp-library")
     id("booktracker.koin")
     id("booktracker.serialization")
+    id("booktracker.room")
 }
 
 kotlin {
@@ -12,6 +13,8 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.coil.core)
+            implementation(libs.coil.network.ktor)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
