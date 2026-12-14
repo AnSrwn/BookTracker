@@ -25,7 +25,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | Module | Put here | Never here |
 |---|---|---|
 | `shared/core` | Models, use cases (`@Factory`), repository interfaces. Pure Kotlin with coroutines and Koin annotations | Compose, Ktor, Room, platform code |
-| `shared/data` | Backend API (Ktor), auth (`data.auth`: login URL, redirect check, tokens), platform services (`data.platform`: secure store, settings, file paths), Room database and API of one area together (`data.book`), repository implementations, `AppFlavor`/`AppEnvironment` | UI, showing pages (browser, activities, windows; Konsist checks it) |
+| `shared/data` | Backend API (Ktor), auth (`data.auth`: login URL, redirect check, tokens), platform services (`data.platform`: secure store, settings, file paths), the Room database (`data.database`), tables, DAO and API of one area together (`data.book`), repository implementations, `AppFlavor`/`AppEnvironment` | UI, showing pages (browser, activities, windows; Konsist checks it) |
 | `shared/ui/navigation` | One `@Serializable` key per screen in `AppNavKey.kt`, tabs | UI, logic |
 | `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`, `languageName`, login (`ui.common.signin`: `SignInController`, `SignInBrowserHost`). May use `designsystem` | Look, feature code |
 | `shared/ui/designsystem` | Theme tokens, fonts, components, icons ([ADR-008](docs/adr/008-own-design-system.md)) | Feature logic |
@@ -67,7 +67,7 @@ Rules:
 - Keep `ScreenViewModel` small. No loading, error or retry handling in it; that belongs in use cases or helpers.
 - Local-first ([ADR-004](docs/adr/004-local-first.md)): ViewModels read data from database flows (`collectIntoState`), never straight from the API.
 - The user's data on the device must go when the session ends. A new store joins `StoredUserData.clear()` (`data.local`), and it drops writes that were started before the clear, like `BookLocalDataSource` does. The cover cache is the exception: a download that ends during a sign-out can stay until the next start or sign-in clears it.
-- After a change to a Room `@Entity`, raise the `version` in `BookDatabase`. There are no migrations: the database starts empty and reloads.
+- After a change to a Room `@Entity`, raise the `version` in `AppDatabase`. There are no migrations: the database starts empty and reloads.
 
 ## Design system
 

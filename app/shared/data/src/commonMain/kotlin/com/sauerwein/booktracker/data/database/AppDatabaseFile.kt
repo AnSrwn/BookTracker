@@ -1,6 +1,8 @@
-package com.sauerwein.booktracker.data.book
+package com.sauerwein.booktracker.data.database
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.sauerwein.booktracker.data.book.BookDao
+import com.sauerwein.booktracker.data.book.BookDaoProvider
 import com.sauerwein.booktracker.data.platform.LocalFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -14,16 +16,8 @@ import okio.SYSTEM
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Singleton
 
-/** Gives access to the book tables. The [dao] changes when the database is replaced, so do not keep it. */
-internal interface BookDaoProvider {
-    val dao: StateFlow<BookDao>
-
-    /** Deletes the database, also a damaged one, and starts with an empty one. */
-    suspend fun recreate()
-}
-
 @Singleton
-internal class BookDatabaseFile(
+internal class AppDatabaseFile(
     @Provided private val files: LocalFiles,
 ) : BookDaoProvider {
     private var database = open()
@@ -47,8 +41,8 @@ internal class BookDatabaseFile(
     }
 
     /** The database only copies what the backend has, so after a schema change it starts empty (ADR-004). */
-    private fun open(): BookDatabase =
-        bookDatabaseBuilder(files.databasePath)
+    private fun open(): AppDatabase =
+        appDatabaseBuilder(files.databasePath)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .fallbackToDestructiveMigration(dropAllTables = true)
