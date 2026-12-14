@@ -1,7 +1,33 @@
 <resources>
-    <string name="bookshelf_title">Regal</string>
-    <string name="bookshelf_body">Hier erscheinen deine Bücher.</string>
-    <string name="bookshelf_open_sample">Beispielbuch öffnen</string>
-    <string name="book_detail_title">Buch</string>
-    <string name="book_detail_body">Die Buchdetails kommen mit dem Regal-Feature.</string>
+    <string name="bookshelf_title">Meine Bücher</string>
+    <plurals name="bookshelf_count">
+        <item quantity="one">%1$d Buch</item>
+        <item quantity="other">%1$d Bücher</item>
+    </plurals>
+    <string name="bookshelf_subtitle">%1$s · %2$s</string>
+    <string name="bookshelf_sort">Sortieren</string>
+    <string name="bookshelf_sort_title">Sortieren nach</string>
+    <string name="bookshelf_sort_recently_added">Zuletzt hinzugefügt</string>
+    <string name="bookshelf_sort_title_option">Titel</string>
+    <string name="bookshelf_sort_author">Autor</string>
+    <string name="bookshelf_search">Deine Bücher durchsuchen</string>
+    <string name="bookshelf_loading">Deine Bücher werden geladen</string>
+    <string name="bookshelf_failed_title">Deine Bücher konnten nicht geladen werden</string>
+    <string name="bookshelf_failed_text">Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="bookshelf_failed_action">Noch einmal versuchen</string>
+    <string name="bookshelf_empty_title">Dein Regal ist leer</string>
+    <string name="bookshelf_empty_text">Scanne einen Barcode oder suche, um dein erstes Buch hinzuzufügen.</string>
+    <string name="bookshelf_empty_action">Buch hinzufügen</string>
+    <string name="bookshelf_no_match_title">Keine Bücher zu „%1$s“</string>
+    <string name="bookshelf_no_match_text">Prüfe die Schreibweise. Um ein neues Buch zu finden, durchsuche alle Bücher.</string>
+    <string name="bookshelf_no_match_action">Alle Bücher durchsuchen</string>
+    <string name="bookshelf_refresh_failed">Deine Bücher konnten nicht aktualisiert werden</string>
+    <string name="book_private">Privat</string>
+    <string name="book_detail_publisher">Verlag</string>
+    <string name="book_detail_published">Erschienen</string>
+    <string name="book_detail_pages">Seiten</string>
+    <string name="book_detail_language">Sprache</string>
+    <string name="book_detail_isbn">ISBN</string>
+    <!-- Language of these texts, to name a book's language in it -->
+    <string name="texts_language">de</string>
 </resources>

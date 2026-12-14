@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.ui.feature.developer.developer
 
-import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.core.server.ServerRepository
+import com.sauerwein.booktracker.core.server.models.Server
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase
 import com.sauerwein.booktracker.core.server.usecases.SwitchServerUseCase
 import kotlinx.coroutines.CompletableDeferred

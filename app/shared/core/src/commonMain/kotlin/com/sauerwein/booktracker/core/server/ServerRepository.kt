@@ -1,5 +1,6 @@
 package com.sauerwein.booktracker.core.server
 
+import com.sauerwein.booktracker.core.server.models.Server
 import kotlinx.coroutines.flow.StateFlow
 
 interface ServerRepository {

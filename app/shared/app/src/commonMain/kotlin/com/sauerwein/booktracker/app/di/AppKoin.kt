@@ -1,7 +1,8 @@
 package com.sauerwein.booktracker.app.di
 
-import com.sauerwein.booktracker.core.app.AppVersion
+import com.sauerwein.booktracker.core.app.models.AppVersion
 import com.sauerwein.booktracker.data.config.AppFlavor
+import com.sauerwein.booktracker.data.platform.LocalFiles
 import com.sauerwein.booktracker.data.platform.PlatformServices
 import com.sauerwein.booktracker.data.platform.SecureStore
 import com.sauerwein.booktracker.data.platform.SettingsStore
@@ -26,5 +27,6 @@ fun initKoin(
         koin.declare(AppVersion(versionName))
         koin.declare<SecureStore>(platform.secureStore)
         koin.declare<SettingsStore>(platform.settingsStore)
+        koin.declare<LocalFiles>(platform.localFiles)
     }
 }

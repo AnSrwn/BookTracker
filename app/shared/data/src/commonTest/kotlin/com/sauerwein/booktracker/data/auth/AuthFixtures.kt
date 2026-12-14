@@ -1,6 +1,7 @@
 package com.sauerwein.booktracker.data.auth
 
 import com.sauerwein.booktracker.data.config.AppEnvironment
+import com.sauerwein.booktracker.data.local.LocalUserData
 import com.sauerwein.booktracker.data.platform.SecureStore
 import com.sauerwein.booktracker.data.platform.SettingsStore
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -52,6 +53,17 @@ internal class FakeSettingsStore : SettingsStore {
         value: String,
     ) {
         values[key] = value
+    }
+}
+
+internal class FakeLocalUserData : LocalUserData {
+    var clears = 0
+
+    var onClear: () -> Unit = {}
+
+    override suspend fun clear() {
+        clears++
+        onClear()
     }
 }
 

@@ -42,6 +42,11 @@ object Sizes {
     val illustrationSmall = 144.dp
     val illustrationLarge = 184.dp
     val avatar = 64.dp
+    val coverRowWidth = 56.dp
+    val coverRowHeight = 84.dp
+    val coverDetailWidth = 132.dp
+    val coverDetailHeight = 196.dp
+    val menuMinWidth = 220.dp
     val leafSprigSmall = 140.dp
     val leafSprigLarge = 170.dp
     val border = 1.dp

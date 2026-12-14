@@ -17,8 +17,8 @@
 | State | Jetpack ViewModel, own `ScreenViewModel` ([ADR-003](adr/003-screen-pattern.md)) |
 | Dependency injection | Koin Annotations, compiled and checked at build time by the Koin Compiler Plugin ([ADR-007](adr/007-koin-annotations.md)) |
 | Network | Ktor (OkHttp engine on Android, Darwin on iOS), DTOs written by hand |
-| Local database | Room (comes with the bookshelf feature) |
-| Images | Coil 3 (comes with the bookshelf feature) |
+| Local database | Room 3 with the bundled SQLite driver, the same SQLite on both platforms ([ADR-004](adr/004-local-first.md)) |
+| Images | Coil 3 over Ktor |
 | Login | own Authorization Code + PKCE code, Auth Tab and `ASWebAuthenticationSession` ([ADR-005](adr/005-own-oidc-code.md), [ADR-009](adr/009-sessions.md)) |
 | Tests | unit tests only |
 | Build | Gradle with convention plugins, XcodeGen for the iOS project |
@@ -57,7 +57,7 @@ flowchart TD
 Three layers, `core`, `data` and `ui`, plus the umbrella `app` ([ADR-002](adr/002-module-layout.md)):
 
 - `ui` → `core`, `data` → `core`. `ui` never sees `data`; only `app` knows every module.
-- `core` is pure Kotlin with coroutines and Koin annotations (its use cases are `@Factory`). Use cases and repository interfaces live here; `data` implements the interfaces. Gradle enforces this: `core` gets no Compose, Ktor or Room.
+- `core` is pure Kotlin with coroutines and Koin annotations (its use cases are `@Factory`). Use cases and repository interfaces live here; `data` implements the interfaces. Each area has its repository interface in `core.<area>`, its models in `core.<area>.models` and its use cases in `core.<area>.usecases`. Gradle enforces this: `core` gets no Compose, Ktor or Room.
 - Features never depend on each other. They navigate through the keys in `ui/navigation`.
 - Konsist tests (`ArchitectureTest` in `shared/app`) check the imports: no feature imports another feature, nothing under `ui` imports `data`, `core` imports no other layer.
 - ViewModels call use cases, never `data` directly.
@@ -90,7 +90,7 @@ flowchart LR
 - Classes carry their lifetime (`@Singleton`, `@Factory`, `@KoinViewModel`) and get their dependencies through the constructor.
 - Each Gradle module with definitions has one root module in its `.di` package, e.g. `…ui.feature.addbook.di.AddBookModule`, tagged `@Module @Configuration @ComponentScan`.
 - `shared/app/.../app/di/AppKoin.kt` holds `@KoinApplication` and `initKoin`, which Android and iOS call once. The Compiler Plugin finds all root modules and checks the whole graph when `shared/app` compiles.
-- Values known only at start are declared in `initKoin` (`koin.declare`) and received with `@Provided`: the build flavor, the app version, and the platform services (`SecureStore`, `SettingsStore`). Each platform builds the services first, since they need its own objects (Android's context): `AndroidApp.start` and `IosApp.start`.
+- Values known only at start are declared in `initKoin` (`koin.declare`) and received with `@Provided`: the build flavor, the app version, and the platform services (`SecureStore`, `SettingsStore`, and `LocalFiles` with the paths of the database and the cover cache). Each platform builds the services first, since they need its own objects (Android's context): `AndroidApp.start` and `IosApp.start`.
 
 ## Login
 
@@ -119,15 +119,48 @@ sequenceDiagram
 - Android: Auth Tab through `rememberLauncherForActivityResult`, so the result arrives after the activity is recreated. Browsers without Auth Tab show a Custom Tab; its redirect goes to `AuthRedirectActivity`, which hands it to `MainActivity` as a new intent for the host. The host takes such intents only in the Custom Tab case.
 - `AuthRepository` (in `core`) publishes the session: `Loading` until the stored session is read, then `SignedOut` or `SignedIn(account)`. Name and email come from the ID token.
 - The app shell watches the session. Signed out, it shows the welcome flow (`WelcomeKey` stack with its own message host); signed in, the tabs. Each sign-in builds new tabs, so nothing of the last user stays. Android switches in `AndroidAppRoot`, iOS in `SceneDelegate` (`IosApp.observeSignedIn`), which swaps the window's root between the welcome view controller and a new `MainTabBarController`.
-- Later API calls get the access token through the Ktor plugin `installBearerAuth`, which refreshes once after a 401 and retries once.
+- API calls (`ApiHttpClient`) get the access token through the Ktor plugin `installBearerAuth`, which refreshes once after a 401 and retries once.
 - Session lifetime, refresh and sign out: [ADR-009](adr/009-sessions.md).
+
+## Books
+
+```mermaid
+sequenceDiagram
+    participant T as Start, sign-in, foreground, pull
+    participant R as RoomBookRepository
+    participant A as BooksApi
+    participant L as BookLocalDataSource
+    participant D as Database
+    participant V as BookshelfViewModel
+    T->>R: refresh()
+    R->>L: current generation
+    R->>A: GET /books
+    A-->>R: all books, newest first
+    R->>L: replace all books (generation)
+    L->>D: one transaction
+    D-->>L: flow of the shelf
+    L-->>R: flow of the shelf
+    R-->>V: flow of the shelf
+```
+
+- `RoomBookRepository` serves the shelf and single books as database flows. The network only writes into the database.
+- A refresh replaces the whole list. Callers at the same time share one request, and it runs in `ApplicationScope`, so it goes on when the screen is gone. If it fails, the stored books stay.
+- `BookRefreshTrigger` (`shared/app`) refreshes when someone is signed in at start, after a sign-in, and when the app returns to the foreground (`AndroidApp.onStart`, `SceneDelegate.sceneWillEnterForeground`). These refreshes fail silently; only a pull shows a message.
+- If the database cannot be read, the shelf counts as not loaded and the refresh as failed, so the screen offers to try again. `BookLocalDataSource` keeps reading every few seconds.
+- The detail screen shows the stored book, then asks for `GET /books/{id}` and updates it. This request never adds a book to the shelf.
+- Search and sort run on the device (`ArrangeBooksUseCase`). Both ignore case and treat accented Latin letters like their base letter. The search also finds umlauts written out, so "Baer" finds "Bär" and the other way round. The sort order is stored with the shelf.
+- `BookLocalDataSource` is the only access to the book tables. Clearing starts a new generation, and it drops writes that were started for an older one. So a late answer never brings back the books of the last user.
+- A database that cannot be cleared, for example a damaged one, is deleted and created again (`AppDatabaseFile`). Otherwise nobody could sign in anymore.
+- `LocalUserData.clear()` empties the database and the cover cache. `KeycloakAuthRepository` calls it when a session ends and before a new one starts ([ADR-009](adr/009-sessions.md)).
+- Covers come straight from the book sites. Coil loads them through a Ktor client without the access token (`CoverImageLoader`). If a site has no cover, the app asks again after a day (`CoverCacheStrategy`).
 
 ## Navigation
 
 - One back stack per tab (`NavBackStack`, saved through `appNavSavedStateConfiguration`; iOS needs the explicit serializers).
-- `rememberStackState(rootKey)` (`shared/app/.../NavStack.kt`) holds a back stack and its decorated entries (`rememberDecoratedNavEntries`), for a tab or for the welcome flow. It must stay in composition as long as the stack lives: Navigation 3 clears the entries' ViewModels and saved state when they leave composition. `StackContent` shows the top of the stack with `NavDisplay`.
+- `rememberStackState(rootKey)` (`shared/app/.../NavStack.kt`) holds a back stack and its decorated entries (`rememberDecoratedNavEntries`), for a tab or for the welcome flow. It must stay in composition as long as the stack lives: Navigation 3 clears the entries' ViewModels and saved state when they leave composition. `StackContent` shows the top of the stack with `NavDisplay`. On Android it fades back in 200 ms instead of the 700 ms default, because the closing screen blocks taps until the fade ends.
 - Android: `AndroidAppRoot` keeps the state of all three tabs and the selected tab; only the selected tab is shown. Back on the root of another tab returns to the bookshelf.
 - iOS: `MainTabBarController` (Swift) holds three `ComposeUIViewController`s from `IosApp`. Each is its own Compose root with its own tab state. The swipe from the left edge goes back.
+- A screen opens another tab with `Navigator.openTab(tab)`. It works like a tap on the tab. `TabRequests` carries the request to the shell: Android sets the selected tab, on iOS `MainTabBarController` gets it through `IosApp.observeTabRequests`.
 - iOS needs `CADisableMinimumFrameDurationOnPhone` in the Info.plist (set in `ios/project.yml`); without it Compose aborts the app after launch.
 - Known limit: Compose dialogs and sheets sit under the native iOS tab bar.
 

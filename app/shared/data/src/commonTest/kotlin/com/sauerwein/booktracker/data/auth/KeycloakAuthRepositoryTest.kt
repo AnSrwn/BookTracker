@@ -1,10 +1,10 @@
 package com.sauerwein.booktracker.data.auth
 
-import com.sauerwein.booktracker.core.auth.Account
-import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.SessionState
-import com.sauerwein.booktracker.core.auth.SignInKind
-import com.sauerwein.booktracker.core.auth.SignInRequest
+import com.sauerwein.booktracker.core.auth.models.Account
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SessionState
+import com.sauerwein.booktracker.core.auth.models.SignInKind
+import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.AppFlavor
@@ -36,6 +36,7 @@ class KeycloakAuthRepositoryTest {
     private val requests = mutableListOf<HttpRequestData>()
     private var tokenAnswer: () -> TokenAnswer = { TokenAnswer.Json(tokenJson()) }
     private val revoked = CompletableDeferred<String>()
+    private val localData = FakeLocalUserData()
 
     /** While set, token requests wait until the test completes it. */
     private var tokenGate: CompletableDeferred<Unit>? = null
@@ -76,6 +77,7 @@ class KeycloakAuthRepositoryTest {
             environment = CurrentEnvironment(AppFlavor.DEV, FakeSettingsStore()),
             scope = ApplicationScope(backgroundScope),
             clock = clock,
+            localData = localData,
             flavor = AppFlavor.DEV,
             store = store,
         ).also { runCurrent() }
@@ -376,5 +378,78 @@ class KeycloakAuthRepositoryTest {
             runCurrent()
 
             assertTrue(requests.isEmpty())
+        }
+
+    @Test
+    fun signOutClearsTheLocalDataBeforeItShows() =
+        runTest {
+            storeSession()
+            val repository = repository()
+            val sessionsDuringClear = mutableListOf<SessionState>()
+            localData.onClear = { sessionsDuringClear += repository.session.value }
+
+            repository.signOut()
+
+            assertEquals(listOf<SessionState>(SessionState.SignedIn(Account("Jamie Reader", "jamie@example.com"))), sessionsDuringClear)
+            assertEquals(SessionState.SignedOut, repository.session.value)
+        }
+
+    @Test
+    fun aSessionEndedByKeycloakClearsTheLocalData() =
+        runTest {
+            storeSession(accessTokenExpiresAt = clock.epochSeconds)
+            tokenAnswer = { TokenAnswer.Json("""{"error":"invalid_grant"}""", HttpStatusCode.BadRequest) }
+
+            repository().validAccessToken()
+
+            assertEquals(1, localData.clears)
+        }
+
+    @Test
+    fun aStoredSessionKeepsTheLocalData() =
+        runTest {
+            storeSession()
+
+            repository()
+
+            assertEquals(0, localData.clears)
+        }
+
+    @Test
+    fun signInClearsWhatAnEarlierUserLeft() =
+        runTest {
+            storeSession()
+            store.failReads = true
+            val repository = repository()
+            assertEquals(0, localData.clears)
+            val sessionsDuringClear = mutableListOf<SessionState>()
+            localData.onClear = { sessionsDuringClear += repository.session.value }
+
+            assertEquals(AuthResult.SUCCESS, repository.signInWithCode())
+
+            assertEquals(listOf<SessionState>(SessionState.SignedOut), sessionsDuringClear)
+        }
+
+    @Test
+    fun aFailedClearStillSignsOut() =
+        runTest {
+            storeSession()
+            val repository = repository()
+            localData.onClear = { error("Disk error") }
+
+            repository.signOut()
+
+            assertEquals(SessionState.SignedOut, repository.session.value)
+            assertTrue(store.values.isEmpty())
+        }
+
+    @Test
+    fun aFailedClearFailsTheSignInInsteadOfShowingOldData() =
+        runTest {
+            val repository = repository()
+            localData.onClear = { error("Disk error") }
+
+            assertEquals(AuthResult.FAILED, repository.signInWithCode())
+            assertEquals(SessionState.SignedOut, repository.session.value)
         }
 }

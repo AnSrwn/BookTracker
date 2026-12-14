@@ -1,14 +1,14 @@
 package com.sauerwein.booktracker.ui.feature.welcome.welcome
 
 import com.sauerwein.booktracker.core.auth.AuthRepository
-import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.SessionState
-import com.sauerwein.booktracker.core.auth.SignInKind
-import com.sauerwein.booktracker.core.auth.SignInRequest
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SessionState
+import com.sauerwein.booktracker.core.auth.models.SignInKind
+import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import com.sauerwein.booktracker.core.auth.usecases.FinishSignInUseCase
 import com.sauerwein.booktracker.core.auth.usecases.StartSignInUseCase
-import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.core.server.ServerRepository
+import com.sauerwein.booktracker.core.server.models.Server
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase
 import com.sauerwein.booktracker.ui.common.signin.BrowserResult
 import com.sauerwein.booktracker.ui.common.signin.SignInController

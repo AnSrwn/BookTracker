@@ -1,8 +1,8 @@
 package com.sauerwein.booktracker.ui.feature.welcome.welcome
 
 import androidx.lifecycle.viewModelScope
-import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.SignInKind
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SignInKind
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase
 import com.sauerwein.booktracker.ui.common.ScreenViewModel
 import com.sauerwein.booktracker.ui.common.signin.SignInController

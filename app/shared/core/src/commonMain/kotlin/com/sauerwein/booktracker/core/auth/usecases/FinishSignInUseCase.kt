@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.core.auth.usecases
 
 import com.sauerwein.booktracker.core.auth.AuthRepository
-import com.sauerwein.booktracker.core.auth.AuthResult
+import com.sauerwein.booktracker.core.auth.models.AuthResult
 import org.koin.core.annotation.Factory
 
 @Factory

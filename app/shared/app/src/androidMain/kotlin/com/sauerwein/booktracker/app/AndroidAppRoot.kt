@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -23,7 +24,7 @@ import com.sauerwein.booktracker.app.resources.Res
 import com.sauerwein.booktracker.app.resources.tab_account
 import com.sauerwein.booktracker.app.resources.tab_add_book
 import com.sauerwein.booktracker.app.resources.tab_bookshelf
-import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.auth.models.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.ui.common.GlobalSnackbarHost
 import com.sauerwein.booktracker.ui.common.signin.SignInBrowserHost
@@ -74,6 +75,9 @@ private fun Tabs() {
     // Without key(tab) the calls from this loop would share remembered state and ViewModel stores.
     val tabs = AppTab.entries.associateWith { tab -> key(tab) { rememberStackState(tab.rootKey) } }
     val current = tabs.getValue(selectedTab)
+
+    val tabRequests = koinInject<TabRequests>()
+    LaunchedEffect(tabRequests) { tabRequests.requests.collect { selectedTab = it } }
 
     // Back on the root of another tab returns to the bookshelf, as Material navigation expects
     BackHandler(enabled = selectedTab != AppTab.BOOKSHELF && current.backStack.size == 1) {

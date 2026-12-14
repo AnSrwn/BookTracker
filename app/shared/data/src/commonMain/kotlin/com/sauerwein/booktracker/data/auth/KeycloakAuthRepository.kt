@@ -1,17 +1,19 @@
 package com.sauerwein.booktracker.data.auth
 
 import com.sauerwein.booktracker.core.auth.AuthRepository
-import com.sauerwein.booktracker.core.auth.AuthResult
-import com.sauerwein.booktracker.core.auth.SessionState
-import com.sauerwein.booktracker.core.auth.SignInKind
-import com.sauerwein.booktracker.core.auth.SignInRequest
+import com.sauerwein.booktracker.core.auth.models.AuthResult
+import com.sauerwein.booktracker.core.auth.models.SessionState
+import com.sauerwein.booktracker.core.auth.models.SignInKind
+import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import com.sauerwein.booktracker.data.ApplicationScope
 import com.sauerwein.booktracker.data.config.AppEnvironment
 import com.sauerwein.booktracker.data.config.AppFlavor
 import com.sauerwein.booktracker.data.config.CurrentEnvironment
+import com.sauerwein.booktracker.data.local.LocalUserData
 import com.sauerwein.booktracker.data.platform.SecureStore
 import com.sauerwein.booktracker.data.platform.deviceLanguage
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Singleton
@@ -31,6 +34,7 @@ internal class KeycloakAuthRepository(
     private val environment: CurrentEnvironment,
     private val scope: ApplicationScope,
     private val clock: Clock,
+    private val localData: LocalUserData,
     @Provided private val flavor: AppFlavor,
     @Provided private val store: SecureStore,
 ) : AuthRepository,
@@ -111,7 +115,9 @@ internal class KeycloakAuthRepository(
         val saved =
             mutex.withLock {
                 ensureLoaded()
-                write(session).also { written -> if (written) use(session) }
+
+                // Data of an earlier user can still be there if their session could not be read at start
+                (clearLocalData() && write(session)).also { saved -> if (saved) use(session) }
             }
 
         if (!saved) {
@@ -224,7 +230,7 @@ internal class KeycloakAuthRepository(
     }
 
     /** Call with the mutex held. */
-    private fun ensureLoaded() {
+    private suspend fun ensureLoaded() {
         if (loaded) return
         loaded = true
 
@@ -256,12 +262,18 @@ internal class KeycloakAuthRepository(
     }
 
     /** Call with the mutex held. */
-    private fun endSession() {
+    private suspend fun endSession() {
         store.delete(KEY)
         stored = null
         refreshing = null
+
+        // Before anyone sees "signed out". If it fails, the next sign-in clears again
+        clearLocalData()
         state.value = SessionState.SignedOut
     }
+
+    // Not cancellable: a sign-out that started must not leave half of the data behind
+    private suspend fun clearLocalData(): Boolean = withContext(NonCancellable) { runCatching { localData.clear() }.isSuccess }
 
     private fun now(): Long = clock.now().epochSeconds
 

@@ -2,7 +2,7 @@
 
 The mobile app for Android and iOS, built with Compose Multiplatform. Architecture in [docs/architecture.md](docs/architecture.md), decisions in [docs/adr](docs/adr/README.md).
 
-So far it is a skeleton: three tabs with placeholder screens, the module layout, the screen pattern and four build variants. The features follow step by step.
+So far it has sign-in and the bookshelf: list with search and sort, book details, readable offline. Adding books is still a placeholder. The features follow step by step.
 
 ## Prerequisites
 

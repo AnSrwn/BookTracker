@@ -1,7 +1,7 @@
 package com.sauerwein.booktracker.core.server.usecases
 
-import com.sauerwein.booktracker.core.server.Server
 import com.sauerwein.booktracker.core.server.ServerRepository
+import com.sauerwein.booktracker.core.server.models.Server
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.core.annotation.Factory
 

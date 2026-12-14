@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.ui.feature.developer.developer
 
-import com.sauerwein.booktracker.core.server.Server
+import com.sauerwein.booktracker.core.server.models.Server
 
 data class DeveloperState(
     val current: Server = Server.DEV,

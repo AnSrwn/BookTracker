@@ -1,6 +1,6 @@
 package com.sauerwein.booktracker.data.config
 
-import com.sauerwein.booktracker.core.server.Server
+import com.sauerwein.booktracker.core.server.models.Server
 
 /**
  * A backend the app talks to. Each has its own API and its own Keycloak realm, so tokens

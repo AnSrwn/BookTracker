@@ -1,8 +1,8 @@
 package com.sauerwein.booktracker.ui.feature.account.overview
 
 import androidx.lifecycle.viewModelScope
-import com.sauerwein.booktracker.core.app.AppVersion
-import com.sauerwein.booktracker.core.auth.SessionState
+import com.sauerwein.booktracker.core.app.models.AppVersion
+import com.sauerwein.booktracker.core.auth.models.SessionState
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.core.auth.usecases.SignOutUseCase
 import com.sauerwein.booktracker.core.server.usecases.ObserveServerUseCase

@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import com.sauerwein.booktracker.core.auth.Account
+import com.sauerwein.booktracker.core.auth.models.Account
 import com.sauerwein.booktracker.ui.designsystem.component.BodyText
 import com.sauerwein.booktracker.ui.designsystem.component.CaptionText
 import com.sauerwein.booktracker.ui.designsystem.component.ContentCard
