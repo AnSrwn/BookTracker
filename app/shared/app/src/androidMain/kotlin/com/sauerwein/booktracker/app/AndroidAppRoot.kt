@@ -73,7 +73,7 @@ private fun Tabs() {
     var selectedTab by rememberSaveable { mutableStateOf(AppTab.BOOKSHELF) }
     // All tabs stay in composition, so a hidden tab keeps its ViewModels and state.
     // Without key(tab) the calls from this loop would share remembered state and ViewModel stores.
-    val tabs = AppTab.entries.associateWith { tab -> key(tab) { rememberStackState(tab.rootKey) } }
+    val tabs = AppTab.entries.associateWith { tab -> key(tab) { rememberStackState(tab.rootKey, tab) } }
     val current = tabs.getValue(selectedTab)
 
     val tabRequests = koinInject<TabRequests>()

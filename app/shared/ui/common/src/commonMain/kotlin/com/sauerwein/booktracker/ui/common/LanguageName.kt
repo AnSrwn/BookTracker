@@ -5,3 +5,6 @@ expect fun languageName(
     code: String,
     displayLanguage: String,
 ): String
+
+/** The two-letter language codes (ISO 639-1) the platform knows, such as `de`. */
+expect fun languageCodes(): List<String>

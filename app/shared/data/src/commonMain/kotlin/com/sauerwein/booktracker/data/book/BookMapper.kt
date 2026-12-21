@@ -3,6 +3,7 @@ package com.sauerwein.booktracker.data.book
 import com.sauerwein.booktracker.core.book.models.Book
 import com.sauerwein.booktracker.core.book.models.BookId
 import com.sauerwein.booktracker.core.book.models.BookKind
+import com.sauerwein.booktracker.core.book.models.PrivateBookDraft
 import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.models.SortOrder
 
@@ -41,4 +42,15 @@ internal fun ShelfWithBooks.toShelf() =
         books = books.sortedBy { it.position }.map { it.toBook() },
         isLoaded = shelf.isLoaded,
         sortOrder = SortOrder.entries.firstOrNull { it.name == shelf.sortOrder } ?: SortOrder.RECENTLY_ADDED,
+    )
+
+internal fun PrivateBookDraft.toDto() =
+    CreatePrivateBookDto(
+        title = title,
+        authors = authors.ifEmpty { null },
+        publisher = publisher,
+        isbn = isbn,
+        publicationYear = publicationYear,
+        pageCount = pageCount,
+        language = language,
     )

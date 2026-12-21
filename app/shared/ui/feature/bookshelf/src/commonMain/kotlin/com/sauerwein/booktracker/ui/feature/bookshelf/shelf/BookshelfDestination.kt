@@ -7,6 +7,7 @@ import com.sauerwein.booktracker.ui.common.ScreenHost
 import com.sauerwein.booktracker.ui.common.SnackbarController
 import com.sauerwein.booktracker.ui.feature.bookshelf.resources.Res
 import com.sauerwein.booktracker.ui.feature.bookshelf.resources.bookshelf_refresh_failed
+import com.sauerwein.booktracker.ui.navigation.AddBookKey
 import com.sauerwein.booktracker.ui.navigation.AppTab
 import com.sauerwein.booktracker.ui.navigation.BookDetailKey
 import com.sauerwein.booktracker.ui.navigation.BookshelfKey
@@ -37,6 +38,10 @@ internal class BookshelfDestination : ScreenDestination<BookshelfKey>(BookshelfK
 
                     BookshelfEffect.OpenAddBook -> {
                         navigator.openTab(AppTab.ADD_BOOK)
+                    }
+
+                    is BookshelfEffect.SearchCatalog -> {
+                        navigator.openTab(AppTab.ADD_BOOK, AddBookKey.fresh(effect.query))
                     }
 
                     BookshelfEffect.ShowRefreshFailed -> {

@@ -11,6 +11,9 @@ import org.koin.core.annotation.Singleton
 data class SnackbarMessage(
     val id: Long,
     val text: String,
+    val actionLabel: String? = null,
+    /** Runs when the user taps the action. It may run after the screen that showed the message is gone. */
+    val onAction: () -> Unit = {},
 )
 
 /** App-wide snackbar queue. It lives outside the screens, so a message survives a screen or tab change. */
@@ -26,8 +29,15 @@ class SnackbarController {
 
     val current: Flow<SnackbarMessage?> = queue.map { it.messages.firstOrNull() }.distinctUntilChanged()
 
-    fun show(text: String) {
-        queue.update { it.copy(nextId = it.nextId + 1, messages = it.messages + SnackbarMessage(it.nextId, text)) }
+    fun show(
+        text: String,
+        actionLabel: String? = null,
+        onAction: () -> Unit = {},
+    ) {
+        queue.update {
+            val message = SnackbarMessage(it.nextId, text, actionLabel, onAction)
+            it.copy(nextId = it.nextId + 1, messages = it.messages + message)
+        }
     }
 
     /** Called by the host when [message] was shown; a stale call (another message is current) does nothing. */

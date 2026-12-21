@@ -2,6 +2,7 @@ package com.sauerwein.booktracker.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -20,6 +21,7 @@ import com.sauerwein.booktracker.ui.navigation.AppNavKey
 import com.sauerwein.booktracker.ui.navigation.AppTab
 import com.sauerwein.booktracker.ui.navigation.Navigator
 import com.sauerwein.booktracker.ui.navigation.appNavSavedStateConfiguration
+import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 
 class StackState internal constructor(
@@ -33,10 +35,22 @@ class StackState internal constructor(
  * clears the stack's ViewModels and saved state when its entries leave composition.
  */
 @Composable
-fun rememberStackState(rootKey: AppNavKey): StackState {
+fun rememberStackState(
+    rootKey: AppNavKey,
+    tab: AppTab? = null,
+): StackState {
     val backStack = rememberNavBackStack(appNavSavedStateConfiguration, rootKey)
     val tabRequests = koinInject<TabRequests>()
     val navigator = remember(backStack, tabRequests) { BackStackNavigator(backStack, tabRequests) }
+
+    if (tab != null) {
+        LaunchedEffect(backStack, tabRequests, tab) {
+            tabRequests.pendingRoots.filter { tab in it }.collect {
+                tabRequests.takePendingRoot(tab)?.let { root -> backStack.replaceAllWith(root) }
+            }
+        }
+    }
+
     val destinations = koinInject<ScreenDestinations>().all
     val entries =
         rememberDecoratedNavEntries(
@@ -90,4 +104,15 @@ private class BackStackNavigator(
     }
 
     override fun openTab(tab: AppTab) = tabRequests.open(tab)
+
+    override fun openTab(
+        tab: AppTab,
+        root: AppNavKey,
+    ) = tabRequests.open(tab, root)
+}
+
+// Adds first, so the stack is never empty
+internal fun NavBackStack<NavKey>.replaceAllWith(root: AppNavKey) {
+    add(root)
+    repeat(size - 1) { removeAt(0) }
 }

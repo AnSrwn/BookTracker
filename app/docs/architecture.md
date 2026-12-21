@@ -84,6 +84,7 @@ flowchart LR
 - Every event goes to the ViewModel. Navigation and messages come back as an `Effect`, which the destination carries out.
 - Every screen has a ViewModel, also a placeholder without state.
 - Messages: effect → destination → `SnackbarController` (a queue) → `GlobalSnackbarHost` in the app shell, which shows it in the design system's `MessageBarHost`. The visible host removes a message after showing it, so it stays visible across screen and tab changes. On Android the host sits above the keyboard.
+- A message may carry an action ("Try again", "Add by hand"). Its callback can run after the screen is gone. For a retry, the ViewModel puts a lambda into the effect, so the destination never names an event.
 
 ## Dependency injection
 
@@ -120,6 +121,8 @@ sequenceDiagram
 - `AuthRepository` (in `core`) publishes the session: `Loading` until the stored session is read, then `SignedOut` or `SignedIn(account)`. Name and email come from the ID token.
 - The app shell watches the session. Signed out, it shows the welcome flow (`WelcomeKey` stack with its own message host); signed in, the tabs. Each sign-in builds new tabs, so nothing of the last user stays. Android switches in `AndroidAppRoot`, iOS in `SceneDelegate` (`IosApp.observeSignedIn`), which swaps the window's root between the welcome view controller and a new `MainTabBarController`.
 - API calls (`ApiHttpClient`) get the access token through the Ktor plugin `installBearerAuth`, which refreshes once after a 401 and retries once.
+- `ApiHttpClient.get`/`post` return an `ApiResult`: the body, an HTTP error with the status and the ProblemDetail's field names, no connection (an `IOException`), or failed (a timeout or an unreadable answer). Each repository decides what a status means for its caller. The bookshelf refresh still uses `getOrNull`.
+- A book added from the catalog or saved by hand is written on top of the local shelf at once (`BookDao.addOnTop`), through `BookLocalDataSource.write`, so an answer after a sign-out is dropped. Search results are never stored.
 - Session lifetime, refresh and sign out: [ADR-009](adr/009-sessions.md).
 
 ## Books
@@ -161,6 +164,7 @@ sequenceDiagram
 - Android: `AndroidAppRoot` keeps the state of all three tabs and the selected tab; only the selected tab is shown. Back on the root of another tab returns to the bookshelf.
 - iOS: `MainTabBarController` (Swift) holds three `ComposeUIViewController`s from `IosApp`. Each is its own Compose root with its own tab state. The swipe from the left edge goes back.
 - A screen opens another tab with `Navigator.openTab(tab)`. It works like a tap on the tab. `TabRequests` carries the request to the shell: Android sets the selected tab, on iOS `MainTabBarController` gets it through `IosApp.observeTabRequests`.
+- `Navigator.openTab(tab, root)` also replaces that tab's back stack with `[root]`, e.g. "Search all books" opens Add book with the typed text. `TabRequests` keeps the root until the tab's stack takes it, because on iOS a tab that was never shown has no Compose root yet. The root key must differ from every key on the stack, or Navigation 3 keeps the old screen: `AddBookKey.fresh(query)` adds a random `session`.
 - iOS needs `CADisableMinimumFrameDurationOnPhone` in the Info.plist (set in `ios/project.yml`); without it Compose aborts the app after launch.
 - Known limit: Compose dialogs and sheets sit under the native iOS tab bar.
 

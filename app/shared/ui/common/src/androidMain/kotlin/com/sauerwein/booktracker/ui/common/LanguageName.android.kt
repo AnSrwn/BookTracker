@@ -10,3 +10,5 @@ actual fun languageName(
         .forLanguageTag(code)
         .getDisplayLanguage(Locale.forLanguageTag(displayLanguage))
         .ifEmpty { code }
+
+actual fun languageCodes(): List<String> = Locale.getISOLanguages().filter { it.length == 2 }

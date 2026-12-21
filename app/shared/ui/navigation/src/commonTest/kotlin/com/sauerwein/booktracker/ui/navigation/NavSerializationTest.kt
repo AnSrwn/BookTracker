@@ -7,7 +7,7 @@ import kotlin.test.assertNotNull
 
 class NavSerializationTest {
     private val keys: List<NavKey> =
-        listOf(BookshelfKey, BookDetailKey("b-1"), AddBookKey, ManualBookKey, AccountKey, AboutKey)
+        listOf(BookshelfKey, BookDetailKey("b-1"), AddBookKey("dune", 7), ManualBookKey(title = "Dune"), AccountKey, AboutKey)
 
     @Test
     fun everyKeyIsRegisteredForSavingAndRestoring() {
@@ -20,6 +20,12 @@ class NavSerializationTest {
 
     @Test
     fun everyTabStartsAtItsOwnRoot() {
-        assertEquals(listOf(BookshelfKey, AddBookKey, AccountKey), AppTab.entries.map { it.rootKey })
+        assertEquals(listOf(BookshelfKey, AddBookKey(), AccountKey), AppTab.entries.map { it.rootKey })
+    }
+
+    @Test
+    fun aFreshAddBookKeyNeverEqualsAnotherOne() {
+        assertEquals("dune", AddBookKey.fresh("dune").query)
+        kotlin.test.assertNotEquals(AddBookKey.fresh("dune"), AddBookKey.fresh("dune"))
     }
 }

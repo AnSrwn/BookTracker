@@ -16,3 +16,15 @@ internal data class BookDto(
     val coverUrl: String? = null,
     val language: String? = null,
 )
+
+/** The body of `POST /books/private`. Only [title] is required. */
+@Serializable
+internal data class CreatePrivateBookDto(
+    val title: String,
+    val authors: List<String>? = null,
+    val publisher: String? = null,
+    val isbn: String? = null,
+    val publicationYear: Int? = null,
+    val pageCount: Int? = null,
+    val language: String? = null,
+)

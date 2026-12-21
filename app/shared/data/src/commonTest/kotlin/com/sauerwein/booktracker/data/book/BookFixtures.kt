@@ -38,6 +38,8 @@ internal class FakeBookDao : BookDao {
 
     override suspend fun findBook(id: String): BookEntity? = books.value[id]
 
+    override suspend fun findFirstPosition(): Int? = books.value.values.minOfOrNull { it.position }
+
     override suspend fun saveShelf(shelf: ShelfEntity) {
         check(!failWrites) { "Disk full" }
         this.shelf.value = shelf

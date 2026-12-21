@@ -7,6 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.sauerwein.booktracker.ui.designsystem.component.MessageBarHost
+import com.sauerwein.booktracker.ui.designsystem.component.MessageBarResult
 import com.sauerwein.booktracker.ui.designsystem.component.rememberMessageBarHostState
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.koinInject
@@ -26,8 +27,10 @@ fun GlobalSnackbarHost(
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             controller.current.collectLatest { message ->
                 if (message != null) {
-                    hostState.show(message.text)
+                    val result = hostState.show(message.text, message.actionLabel)
                     controller.dismiss(message)
+
+                    if (result == MessageBarResult.ACTION_PERFORMED) message.onAction()
                 }
             }
         }
