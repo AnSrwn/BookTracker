@@ -1,8 +1,11 @@
 package com.sauerwein.booktracker.core.book
 
+import com.sauerwein.booktracker.core.book.models.AddResult
 import com.sauerwein.booktracker.core.book.models.Book
 import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.PrivateBookDraft
 import com.sauerwein.booktracker.core.book.models.RefreshState
+import com.sauerwein.booktracker.core.book.models.SaveResult
 import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.models.SortOrder
 import kotlinx.coroutines.flow.Flow
@@ -24,4 +27,10 @@ interface BookRepository {
     suspend fun refreshBook(id: BookId)
 
     suspend fun setSortOrder(order: SortOrder)
+
+    /** Adds the catalog book with this hit id and puts it on top of the shelf. */
+    suspend fun addCatalogBook(hitId: String): AddResult
+
+    /** Creates a private book and puts it on top of the shelf. */
+    suspend fun createPrivateBook(draft: PrivateBookDraft): SaveResult
 }

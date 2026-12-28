@@ -11,7 +11,7 @@
   - ⚠ Known limit: an effect that arrives while its screen is not STARTED waits until the screen returns, and its message comes late. Accepted.
   - One package per screen with four files: `XContract.kt` (`XState`, `XEvent`, `XEffect`), `XScreen.kt` (only the stateless composable `XScreen(state, onEvent)`), `XViewModel.kt` (only the ViewModel), `XDestination.kt` (the orchestrator: `koinViewModel()`, `ScreenHost`, event routing, effects). Screen and ViewModel depend on the contract, not on each other, so the screen works in a preview.
   - Destinations are `@Singleton` classes; Koin collects them for `shared/app`.
-  - Reference: `ui/feature/addbook/search/`. `AddBookViewModel` sends `ShowSearchNotAvailable` after its check; `AddBookDestination` shows it in a snackbar; `AddManuallyClicked` comes back as `OpenManualBook` and the destination navigates.
+  - Reference: `ui/feature/addbook/search/`. `AddBookViewModel` sends `ShowAdded` after a book was added; `AddBookDestination` shows it in a snackbar. `ShowAddFailed` carries a retry lambda for the snackbar's "Try again". `AddByHandClicked` comes back as `OpenManualBook` and the destination navigates.
 
 | | Now in Android style | This pattern ✅ | Orbit MVI | Circuit |
 |---|---|---|---|---|

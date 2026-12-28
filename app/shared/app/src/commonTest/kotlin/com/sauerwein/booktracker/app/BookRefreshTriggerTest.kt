@@ -8,9 +8,12 @@ import com.sauerwein.booktracker.core.auth.models.SignInKind
 import com.sauerwein.booktracker.core.auth.models.SignInRequest
 import com.sauerwein.booktracker.core.auth.usecases.ObserveSessionUseCase
 import com.sauerwein.booktracker.core.book.BookRepository
+import com.sauerwein.booktracker.core.book.models.AddResult
 import com.sauerwein.booktracker.core.book.models.Book
 import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.PrivateBookDraft
 import com.sauerwein.booktracker.core.book.models.RefreshState
+import com.sauerwein.booktracker.core.book.models.SaveResult
 import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.models.SortOrder
 import com.sauerwein.booktracker.core.book.usecases.RefreshBooksUseCase
@@ -112,5 +115,9 @@ class BookRefreshTriggerTest {
         override suspend fun refreshBook(id: BookId) = error("Not used")
 
         override suspend fun setSortOrder(order: SortOrder) = error("Not used")
+
+        override suspend fun addCatalogBook(hitId: String): AddResult = error("Not used")
+
+        override suspend fun createPrivateBook(draft: PrivateBookDraft): SaveResult = error("Not used")
     }
 }

@@ -14,7 +14,10 @@ internal const val SHELF_ID = 0
 internal data class BookEntity(
     @PrimaryKey val id: String,
     val shelfId: Int = SHELF_ID,
-    /** Place in the backend's answer, newest added first. The answer holds no date for it. */
+    /**
+     * Place in the backend's answer, newest added first. The answer holds no date for it. A book added
+     * on this device goes before all others until the next refresh numbers them again.
+     */
     val position: Int,
     val kind: String,
     val title: String,

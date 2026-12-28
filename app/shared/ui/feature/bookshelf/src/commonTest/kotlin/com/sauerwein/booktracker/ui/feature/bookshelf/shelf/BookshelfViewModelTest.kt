@@ -205,8 +205,19 @@ class BookshelfViewModelTest {
 
             viewModel.onEvent(BookshelfEvent.BookClicked(momo.id))
             viewModel.onEvent(BookshelfEvent.AddBookClicked)
+
+            assertEquals(listOf(BookshelfEffect.OpenBook(momo.id), BookshelfEffect.OpenAddBook), effects)
+        }
+
+    @Test
+    fun searchAllBooksCarriesTheTypedText() =
+        runTest {
+            val viewModel = viewModel()
+            val effects = collectEffects(viewModel)
+
+            viewModel.onEvent(BookshelfEvent.QueryChanged("  dune "))
             viewModel.onEvent(BookshelfEvent.SearchAllBooksClicked)
 
-            assertEquals(listOf(BookshelfEffect.OpenBook(momo.id), BookshelfEffect.OpenAddBook, BookshelfEffect.OpenAddBook), effects)
+            assertEquals(listOf<BookshelfEffect>(BookshelfEffect.SearchCatalog("dune")), effects)
         }
 }

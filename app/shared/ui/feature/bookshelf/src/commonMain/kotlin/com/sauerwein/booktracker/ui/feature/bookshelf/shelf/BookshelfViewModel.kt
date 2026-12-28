@@ -54,8 +54,12 @@ class BookshelfViewModel(
                 viewModelScope.launch { refreshBooks() }
             }
 
-            BookshelfEvent.AddBookClicked, BookshelfEvent.SearchAllBooksClicked -> {
+            BookshelfEvent.AddBookClicked -> {
                 sendEffect(BookshelfEffect.OpenAddBook)
+            }
+
+            BookshelfEvent.SearchAllBooksClicked -> {
+                sendEffect(BookshelfEffect.SearchCatalog(state.value.query.trim()))
             }
         }
     }

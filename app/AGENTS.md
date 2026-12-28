@@ -27,7 +27,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | `shared/core` | Models, use cases (`@Factory`), repository interfaces. Pure Kotlin with coroutines and Koin annotations | Compose, Ktor, Room, platform code |
 | `shared/data` | Backend API (Ktor), auth (`data.auth`: login URL, redirect check, tokens), platform services (`data.platform`: secure store, settings, file paths), the Room database (`data.database`), tables, DAO and API of one area together (`data.book`), repository implementations, `AppFlavor`/`AppEnvironment` | UI, showing pages (browser, activities, windows; Konsist checks it) |
 | `shared/ui/navigation` | One `@Serializable` key per screen in `AppNavKey.kt`, tabs | UI, logic |
-| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`, `languageName`, login (`ui.common.signin`: `SignInController`, `SignInBrowserHost`). May use `designsystem` | Look, feature code |
+| `shared/ui/common` | `ScreenViewModel`, `ScreenHost`, `ScreenDestination`, `SnackbarController`, `GlobalSnackbarHost`, `languageName`, `languageCodes`, login (`ui.common.signin`: `SignInController`, `SignInBrowserHost`). May use `designsystem` | Look, feature code |
 | `shared/ui/designsystem` | Theme tokens, fonts, components, icons ([ADR-008](docs/adr/008-own-design-system.md)) | Feature logic |
 | `shared/ui/feature/<feature>` | Screens, ViewModels, destinations, strings of one feature: a tab (`bookshelf`, `addbook`, `account`) or a flow (`welcome`, `developer`) | Code of another feature, `data` |
 | `shared/app` | App start (`AppStart.kt`, Koin in `app/di/AppKoin.kt`), welcome and tab roots, entry points `AndroidApp` and `IosApp`, `BookRefreshTrigger` | Feature code |
@@ -35,7 +35,7 @@ The turn-end hook already runs the tests and compile checks of the modules you c
 | `ios/` | `project.yml`, Swift shell: native tab bar, welcome/tabs switch in `SceneDelegate` | Screens |
 
 - Layers: `ui` → `core`, `data` → `core`. Nothing under `shared/ui/` depends on `data`; only `shared/app` knows every module.
-- Features never depend on each other. To open a screen of another tab's feature, navigate to its key. To switch to another tab, call `navigator.openTab(AppTab.X)`.
+- Features never depend on each other. To open a screen of another tab's feature, navigate to its key. To switch to another tab, call `navigator.openTab(AppTab.X)`; to start that tab anew with a given screen, `navigator.openTab(AppTab.X, root)`.
 - Konsist tests in `shared/app/src/androidHostTest/.../ArchitectureTest.kt` enforce these import rules. Add a rule there when you add one here.
 - ViewModels call use cases from `core`, never `data` directly.
 - Models lie in `core.<area>.models` (e.g. `core.book.models.Book`), like in the backend. Directly in `core.<area>` is only the repository interface, plus helper functions. Konsist checks it.
@@ -60,7 +60,7 @@ Rules:
 
 - `XScreen` takes only `state` and `onEvent` (and `modifier`). Callbacks, snackbar hosts or ViewModels are not parameters.
 - Every event goes to the ViewModel; the destination never handles an event itself and never names its `XEvent` type (Konsist checks it). The ViewModel answers with effects, also for plain navigation (`XEvent.YClicked -> sendEffect(XEffect.OpenY)`), and the destination turns effects into `navigator` calls or messages. The ViewModel's `when` over the events is exhaustive, so a new event cannot get lost.
-- Messages for the user are effects too. The destination resolves the text and calls `SnackbarController.show(text)`; `GlobalSnackbarHost` in the app shell shows it, also after a screen or tab change. Only destinations call the controller, never a ViewModel or a screen (Konsist checks it).
+- Messages for the user are effects too. The destination resolves the text and calls `SnackbarController.show(text)`, optionally with an action label and callback; `GlobalSnackbarHost` in the app shell shows it, also after a screen or tab change. Only destinations call the controller, never a ViewModel or a screen (Konsist checks it).
 - Every screen has all four files, also a placeholder without state: then the ViewModel is `ScreenViewModel<Unit, XEvent, XEffect>(Unit)` and the screen is `XScreen(onEvent)`.
 - Every ViewModel has a unit test: event in, state or effect out.
 - Koin collects every `@Singleton` destination; there are no lists to maintain.
@@ -73,7 +73,7 @@ Rules:
 
 Follow [ADR-008](docs/adr/008-own-design-system.md). Everything a screen draws comes from `shared/ui/designsystem`:
 
-- Components from `ui.designsystem.component`: text roles (`TitleText`, `BodyText`, `CaptionText` …), `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `InlineButton`, `IconActionButton`, `InputField`, `SearchField`, `ScreenScaffold`, `ScreenTopBar`, `ContentCard`, `ListGroup`/`ListRow`/`DetailRow`, `BookRow`, `BookCover`, `PullToRefresh`, `SegmentedChoice`, `StatusBadge`, `MessageState`, `LoadingState`, `ProgressIndicator`, `ConfirmDialog`, `SpotIllustration`, icons from `IconSet`.
+- Components from `ui.designsystem.component`: text roles (`TitleText`, `BodyText`, `CaptionText` …), `PrimaryButton`, `SecondaryButton`, `TertiaryButton`, `InlineButton`, `IconActionButton`, `InputField`, `SearchField`, `ScreenScaffold`, `ScreenTopBar`, `ContentCard`, `ListGroup`/`ListRow`/`DetailRow`, `BookRow`, `BookResultRow`, `BookCover`, `PromptCard`, `PickerField`, `PickerSheet`, `PullToRefresh`, `SegmentedChoice`, `StatusBadge`, `MessageState`, `LoadingState`, `ProgressIndicator`, `ConfirmDialog`, `SpotIllustration`, icons from `IconSet`.
 - Tokens from `ui.designsystem.theme`: `Spacing` and `Sizes` for paddings and sizes. Colors, text styles and shapes (`BookTrackerTheme.colors` / `.typography` / `.shapes`) are internal to the design system.
 - Outside `designsystem`: no Material imports, no `.dp`, `.sp` or `.em`, no `TextStyle`, `FontFamily`, `FontWeight`, `Color` or shapes. Konsist checks it.
 - A part or size that is missing goes into the design system first: a new component file, a new token or a new `IconSet` entry. Wrap the Material 3 part if there is one.

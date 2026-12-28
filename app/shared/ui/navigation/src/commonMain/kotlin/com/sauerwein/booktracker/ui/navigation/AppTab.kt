@@ -4,6 +4,6 @@ enum class AppTab(
     val rootKey: AppNavKey,
 ) {
     BOOKSHELF(BookshelfKey),
-    ADD_BOOK(AddBookKey),
+    ADD_BOOK(AddBookKey()),
     ACCOUNT(AccountKey),
 }

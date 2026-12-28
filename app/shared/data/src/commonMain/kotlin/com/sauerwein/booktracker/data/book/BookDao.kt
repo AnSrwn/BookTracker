@@ -28,6 +28,9 @@ internal interface BookDao {
     @Upsert
     suspend fun saveBooks(books: List<BookEntity>)
 
+    @Query("SELECT MIN(position) FROM book")
+    suspend fun findFirstPosition(): Int?
+
     @Query("DELETE FROM shelf")
     suspend fun deleteShelf()
 
@@ -39,6 +42,13 @@ internal interface BookDao {
         deleteBooks()
         saveBooks(books)
         saveShelf((findShelf() ?: ShelfEntity()).copy(isLoaded = true))
+    }
+
+    /** Puts [book] before all others; a stored copy is replaced. Whether the shelf counts as loaded stays as it is. */
+    @Transaction
+    suspend fun addOnTop(book: BookEntity) {
+        val first = findFirstPosition()
+        saveBooks(listOf(book.copy(position = if (first == null) 0 else first - 1)))
     }
 
     /** Keeps the book's place. Does nothing if the book is not on the shelf. */

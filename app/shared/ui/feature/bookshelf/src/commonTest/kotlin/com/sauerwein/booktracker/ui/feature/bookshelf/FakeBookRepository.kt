@@ -1,9 +1,12 @@
 package com.sauerwein.booktracker.ui.feature.bookshelf
 
 import com.sauerwein.booktracker.core.book.BookRepository
+import com.sauerwein.booktracker.core.book.models.AddResult
 import com.sauerwein.booktracker.core.book.models.Book
 import com.sauerwein.booktracker.core.book.models.BookId
+import com.sauerwein.booktracker.core.book.models.PrivateBookDraft
 import com.sauerwein.booktracker.core.book.models.RefreshState
+import com.sauerwein.booktracker.core.book.models.SaveResult
 import com.sauerwein.booktracker.core.book.models.Shelf
 import com.sauerwein.booktracker.core.book.models.SortOrder
 import kotlinx.coroutines.flow.Flow
@@ -36,4 +39,8 @@ internal class FakeBookRepository : BookRepository {
     override suspend fun setSortOrder(order: SortOrder) {
         shelf.update { it.copy(sortOrder = order) }
     }
+
+    override suspend fun addCatalogBook(hitId: String): AddResult = AddResult.Failed
+
+    override suspend fun createPrivateBook(draft: PrivateBookDraft): SaveResult = SaveResult.Failed
 }

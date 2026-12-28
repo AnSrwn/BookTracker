@@ -62,5 +62,10 @@ sealed interface BookshelfEffect {
 
     data object OpenAddBook : BookshelfEffect
 
+    /** Searches the whole catalog for what the user typed on the shelf. */
+    data class SearchCatalog(
+        val query: String,
+    ) : BookshelfEffect
+
     data object ShowRefreshFailed : BookshelfEffect
 }

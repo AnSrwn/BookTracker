@@ -87,7 +87,7 @@ object IosApp {
             BookTrackerTheme {
                 // Each tab is its own Compose root that stays alive, so its state lives as long as the tab
                 Box(Modifier.fillMaxSize()) {
-                    StackContent(rememberStackState(tab.rootKey))
+                    StackContent(rememberStackState(tab.rootKey, tab))
                     GlobalSnackbarHost(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
                 }
                 SignInBrowserHost()

@@ -38,4 +38,17 @@ class SnackbarControllerTest {
 
             assertEquals("same", controller.current.first()?.text)
         }
+
+    @Test
+    fun aMessageCarriesItsAction() =
+        runTest {
+            var tapped = false
+            controller.show("Couldn't add", actionLabel = "Try again", onAction = { tapped = true })
+
+            val message = controller.current.first()!!
+            assertEquals("Try again", message.actionLabel)
+
+            message.onAction()
+            assertEquals(true, tapped)
+        }
 }
